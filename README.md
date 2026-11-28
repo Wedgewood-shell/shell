@@ -163,6 +163,10 @@ Colors come from the Kitty palette, using the same role mapping as the GTK theme
 The palette is a snapshot between the `kitty palette` markers in `Theme.qml`;
 after changing Kitty's colors, run `python3 scripts/sync-kitty-theme.py` and
 restart Quickshell. Components use only `Theme` roles, never literal colors.
+In true fullscreen, move the pointer to the top edge to reveal the full bar.
+It hides shortly after the pointer leaves. Set `revealBarInFullscreen` to `false`
+in `core/Settings.qml` to turn this off.
+
 Edit `core/Settings.qml` for backlight, AC, battery and temperature paths. Defaults
 match this laptop; hardware discovery and polling optimizations are separate work.
 

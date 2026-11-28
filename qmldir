@@ -58,6 +58,7 @@ IslandMorph components/IslandMorph.qml
 BatteryIndicator components/BatteryIndicator.qml
 VoiceView island/views/VoiceView.qml
 singleton BarMode core/BarMode.qml
+singleton FullscreenBar core/FullscreenBar.qml
 BarModeFollower components/BarModeFollower.qml
 Frame components/Frame.qml
 singleton MediaService services/MediaService.qml

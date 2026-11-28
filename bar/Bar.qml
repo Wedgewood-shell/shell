@@ -23,6 +23,17 @@ PanelWindow {
     readonly property real stripY: Theme.topMargin * (1 - c)
     readonly property real stripH: Theme.barHeight + (Theme.compactBarHeight - Theme.barHeight) * c
     readonly property real sidePad: 16 + (Theme.compactPadding - 16) * c
+    readonly property bool fullscreen: FullscreenBar.coversBar(modelData.name, modelData.width, modelData.height)
+    readonly property bool launcherHere: OverlayController.launcherMapped && OverlayController.launcherScreen === modelData.name
+    property bool edgeRevealed: false
+    readonly property bool shown: !fullscreen || edgeRevealed
+    property real revealOpacity: shown ? 1 : 0
+    Behavior on revealOpacity {
+        NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
+    }
+    onFullscreenChanged: if (!fullscreen) edgeRevealed = false
+    onEdgeRevealedChanged: FullscreenBar.setRevealed(modelData.name, edgeRevealed)
+    Component.onDestruction: if (modelData) FullscreenBar.setRevealed(modelData.name, false)
 
     // The surface is flush with the screen edges; the resting margins are drawn inside it.
     anchors {
@@ -36,14 +47,28 @@ PanelWindow {
     exclusiveZone: Theme.barZone
     color: "transparent"
     WlrLayershell.namespace: "island-bar"
+    WlrLayershell.layer: fullscreen ? WlrLayer.Overlay : WlrLayer.Top
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     mask: Region {
-        item: hitArea
+        item: bar.fullscreen && bar.launcherHere ? null : hitArea
     }
     Item {
         id: hitArea
-        y: bar.stripY
+        y: bar.fullscreen ? 0 : bar.stripY
         width: parent.width
-        height: bar.stripH
+        // Keep the rest of the fullscreen app interactive when the bar is hidden.
+        height: bar.fullscreen ? (bar.edgeRevealed ? bar.height : 2) : bar.stripH
+        HoverHandler {
+            id: edgeHover
+            enabled: bar.fullscreen && !bar.launcherHere
+            blocking: false
+            onHoveredChanged: if (hovered) bar.edgeRevealed = true
+        }
+    }
+    Timer {
+        interval: 420
+        running: bar.edgeRevealed && !edgeHover.hovered && !bar.launcherHere
+        onTriggered: bar.edgeRevealed = false
     }
 
     Rectangle {
@@ -51,7 +76,7 @@ PanelWindow {
         width: parent.width
         height: bar.stripY + bar.stripH
         color: Theme.compactBackground
-        opacity: mode.plain
+        opacity: mode.plain * bar.revealOpacity
         visible: opacity > 0
     }
     // Smart fullscreen: the tint fades from the top edge to nothing, running a little
@@ -59,7 +84,7 @@ PanelWindow {
     Rectangle {
         width: parent.width
         height: parent.height
-        opacity: mode.smart
+        opacity: mode.smart * bar.revealOpacity
         visible: opacity > 0
         gradient: Gradient {
             GradientStop {
@@ -79,6 +104,8 @@ PanelWindow {
 
     Item {
         id: content
+        opacity: bar.revealOpacity
+        enabled: bar.shown && !(bar.fullscreen && bar.launcherHere)
         x: bar.sidePad
         y: bar.stripY
         width: parent.width - 2 * bar.sidePad

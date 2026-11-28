@@ -75,7 +75,9 @@ PanelWindow {
     implicitHeight: Theme.surfaceSize(Theme.topMargin + pillH / 2 + lift + adjPitch + 2 * pitch + tileH, devicePixelRatio)
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
+    readonly property bool fullscreen: FullscreenBar.coversBar(outputName, modelData.width, modelData.height)
     WlrLayershell.namespace: "window-switcher"
+    WlrLayershell.layer: fullscreen ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     mask: Region {}
 
@@ -463,7 +465,7 @@ PanelWindow {
     Item {
         id: stage
         opacity: sw.stageOpacity
-        visible: opacity > 0.01
+        visible: opacity > 0.01 && (!sw.fullscreen || !!FullscreenBar.revealedOutputs[sw.outputName])
         x: 16 + (Theme.compactPadding - 16) * sw.c
         y: Theme.topMargin + (Theme.compactTopFor(sw.pillH, sw.devicePixelRatio) - Theme.topMargin) * sw.c
         width: sw.width - 16
