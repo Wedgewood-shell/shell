@@ -27,13 +27,17 @@ PanelWindow {
     readonly property bool launcherHere: OverlayController.launcherMapped && OverlayController.launcherScreen === modelData.name
     property bool edgeRevealed: false
     readonly property bool shown: !fullscreen || edgeRevealed
-    property real revealOpacity: shown ? 1 : 0
-    Behavior on revealOpacity {
-        NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
+    property real revealProgress: edgeRevealed ? 1 : 0
+    Behavior on revealProgress {
+        NumberAnimation {
+            duration: 200
+            easing.type: bar.edgeRevealed ? Easing.OutCubic : Easing.InCubic
+        }
     }
+    readonly property real slideOffset: fullscreen ? -height * (1 - revealProgress) : 0
     onFullscreenChanged: if (!fullscreen) edgeRevealed = false
-    onEdgeRevealedChanged: FullscreenBar.setRevealed(modelData.name, edgeRevealed)
-    Component.onDestruction: if (modelData) FullscreenBar.setRevealed(modelData.name, false)
+    Component.onCompleted: FullscreenBar.setBar(modelData.name, bar)
+    Component.onDestruction: if (modelData) FullscreenBar.setBar(modelData.name, null)
 
     // The surface is flush with the screen edges; the resting margins are drawn inside it.
     anchors {
@@ -75,8 +79,9 @@ PanelWindow {
         id: background
         width: parent.width
         height: bar.stripY + bar.stripH
+        y: bar.slideOffset
         color: Theme.compactBackground
-        opacity: mode.plain * bar.revealOpacity
+        opacity: mode.plain
         visible: opacity > 0
     }
     // Smart fullscreen: the tint fades from the top edge to nothing, running a little
@@ -84,7 +89,8 @@ PanelWindow {
     Rectangle {
         width: parent.width
         height: parent.height
-        opacity: mode.smart * bar.revealOpacity
+        y: bar.slideOffset
+        opacity: mode.smart
         visible: opacity > 0
         gradient: Gradient {
             GradientStop {
@@ -104,10 +110,9 @@ PanelWindow {
 
     Item {
         id: content
-        opacity: bar.revealOpacity
         enabled: bar.shown && !(bar.fullscreen && bar.launcherHere)
         x: bar.sidePad
-        y: bar.stripY
+        y: bar.stripY + bar.slideOffset
         width: parent.width - 2 * bar.sidePad
         height: bar.stripH
 

@@ -6,7 +6,8 @@ import ".."
 
 Singleton {
     id: root
-    property var revealedOutputs: ({})
+    // Both surfaces follow the same animated offset on each output.
+    property var bars: ({})
 
     function coversBar(output, width, height) {
         if (!Settings.revealBarInFullscreen || NiriService.overviewOpen)
@@ -23,14 +24,12 @@ Singleton {
                     && t.screens.some(s => s.name === output))
     }
 
-    function setRevealed(output, revealed) {
-        if (!!revealedOutputs[output] === revealed)
-            return
-        const next = Object.assign({}, revealedOutputs)
-        if (revealed)
-            next[output] = true
+    function setBar(output, bar) {
+        const next = Object.assign({}, bars)
+        if (bar)
+            next[output] = bar
         else
             delete next[output]
-        revealedOutputs = next
+        bars = next
     }
 }

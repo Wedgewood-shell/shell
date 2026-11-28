@@ -72,10 +72,13 @@ PanelWindow {
     // Fixed surface; only the content animates.
     // Whole device pixels too, or niri rescales (and blurs) the buffer.
     implicitWidth: Theme.surfaceSize(Math.max(1, Math.round(modelData.width / 2)) + 16, devicePixelRatio)
-    implicitHeight: Theme.surfaceSize(Theme.topMargin + pillH / 2 + lift + adjPitch + 2 * pitch + tileH, devicePixelRatio)
+    implicitHeight: fullscreen ? fullscreenBarHeight : Theme.surfaceSize(Theme.topMargin + pillH / 2 + lift + adjPitch + 2 * pitch + tileH, devicePixelRatio)
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     readonly property bool fullscreen: FullscreenBar.coversBar(outputName, modelData.width, modelData.height)
+    readonly property var topBar: FullscreenBar.bars[outputName]
+    readonly property real fullscreenBarHeight: topBar?.height ?? Theme.surfaceSize(Theme.topMargin + pillH, devicePixelRatio)
+    readonly property real fullscreenSlideOffset: fullscreen ? topBar?.slideOffset ?? -fullscreenBarHeight : 0
     WlrLayershell.namespace: "window-switcher"
     WlrLayershell.layer: fullscreen ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
@@ -465,9 +468,9 @@ PanelWindow {
     Item {
         id: stage
         opacity: sw.stageOpacity
-        visible: opacity > 0.01 && (!sw.fullscreen || !!FullscreenBar.revealedOutputs[sw.outputName])
+        visible: opacity > 0.01 && (!sw.fullscreen || sw.fullscreenSlideOffset > -sw.fullscreenBarHeight)
         x: 16 + (Theme.compactPadding - 16) * sw.c
-        y: Theme.topMargin + (Theme.compactTopFor(sw.pillH, sw.devicePixelRatio) - Theme.topMargin) * sw.c
+        y: Theme.topMargin + (Theme.compactTopFor(sw.pillH, sw.devicePixelRatio) - Theme.topMargin) * sw.c + sw.fullscreenSlideOffset
         width: sw.width - 16
         height: sw.height - Theme.topMargin
         // Per-axis compact scale that keeps the pill's edges on whole device pixels.
