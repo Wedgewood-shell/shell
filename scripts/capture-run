@@ -130,10 +130,18 @@ fi
 output="$recordings/Recording-$stamp.mp4"
 if [[ "$scope" == screen ]]; then
     record_output=$(screen_name) || exit 1
-    wf-recorder -o "$record_output" -f "$output" >"$runtime/recording.log" 2>&1 &
-else
-    wf-recorder -o "$record_output" -g "$geometry" -f "$output" >"$runtime/recording.log" 2>&1 &
 fi
+
+# Use the default playback device's monitor, not the default microphone.
+record_args=(-o "$record_output" -f "$output")
+[[ -n "$geometry" ]] && record_args+=(-g "$geometry")
+if sink=$(pactl get-default-sink 2>/dev/null) && [[ -n "$sink" ]] &&
+    pactl get-source-mute "$sink.monitor" >/dev/null 2>&1; then
+    record_args+=(--audio-backend=pulse "--audio=$sink.monitor")
+else
+    notify-send -a "Screen capture" "System audio unavailable" "Recording video only."
+fi
+wf-recorder "${record_args[@]}" >"$runtime/recording.log" 2>&1 &
 pid=$!
 sleep 0.4
 if kill -0 "$pid" 2>/dev/null; then
