@@ -70,20 +70,18 @@ MenuPage {
         }
     }
     Column {
+        id: titles
         anchors.left: art.right
         anchors.leftMargin: 16
         anchors.right: eq.left
         anchors.rightMargin: 14
         anchors.verticalCenter: art.verticalCenter
         spacing: 3
-        Text {
+        // Anchor for the layout; the title is drawn on the overlay (below).
+        Item {
+            id: titleSlot
             width: parent.width
-            elide: Text.ElideRight
-            text: MediaService.title
-            color: Theme.text
-            font.family: Theme.fontFamily
-            font.pixelSize: 21
-            font.weight: Font.DemiBold
+            height: title.implicitHeight
         }
         Text {
             width: parent.width
@@ -95,6 +93,37 @@ MenuPage {
             font.pixelSize: 16
             font.weight: Font.DemiBold
         }
+    }
+
+    // The title morphs out of the island's (MediaView: 18 px, after the art, centred,
+    // up to the elapsed/length text) into its place above the artist.
+    TextMetrics {
+        id: islandTime
+        font.family: Theme.fontFamily
+        font.features: Theme.tabularFigures
+        font.pixelSize: 15
+        font.weight: Font.DemiBold
+        text: Theme.trackTime(MediaService.position) + " / " + Theme.trackTime(MediaService.length)
+    }
+    Text {
+        id: title
+        readonly property real t: page.overlay ? page.morph : 1
+        readonly property real islandH: page.overlay ? page.overlay.islandHeight : Theme.barHeight
+        readonly property real dx: page.overlay ? (parent.width - page.width) / 2 : 0
+        readonly property real s0: 18 / 21
+        readonly property real islandW: (parent.width - 45 - 18 - (MediaService.length > 0 ? islandTime.advanceWidth + 12 : 0)) / s0
+        parent: page.overlay ? page.overlay : page
+        transformOrigin: Item.TopLeft
+        scale: s0 + (1 - s0) * t
+        x: 45 + (titles.x + dx - 45) * t
+        y: (islandH - implicitHeight * s0) / 2 + (titles.y - (islandH - implicitHeight * s0) / 2) * t
+        width: islandW + (titles.width - islandW) * t
+        elide: Text.ElideRight
+        text: MediaService.title
+        color: page.playing || t > 0.5 ? Theme.text : Theme.muted
+        font.family: Theme.fontFamily
+        font.pixelSize: 21
+        font.weight: Font.DemiBold
     }
 
     // Decorative equalizer: bars bounce while playing and settle when paused.

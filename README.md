@@ -57,7 +57,7 @@ Copilot+M (`launcher media`), expands it in place into a player
 (`menus/MediaMenu.qml`: art, title and artist, a decorative equalizer, a seekable
 progress bar, previous / play-pause / next). From the chip, the chip first merges back
 into the island (`OverlayController.mediaFocus` makes media the base while the player
-is open), and the player expands from there. The album art grows out of the island's
+is open), and the player expands from there. The album art and the title grow out of the island's
 (and shrinks back into it) with the pill's morph (`MenuPage.overlay`/`morph`), and the
 track progress stays on the border, traced around the growing shape. Opened on hover it leaves the keyboard alone and closes once the pointer
 leaves it; with Copilot+M it takes the keyboard (Space, Left/Right, Escape); the track's progress is the pill's border,

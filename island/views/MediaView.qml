@@ -10,7 +10,8 @@ Item {
     id: view
     property bool active: IslandController.islandMode === "media"
     property real collapse: 0
-    property bool artVisible: true
+    // Off while the expanded player morphs the art and title out of these (MediaMenu).
+    property bool heroVisible: true
     implicitWidth: Theme.islandMediaWidth - 36
     implicitHeight: 42
     opacity: active ? 1 : 0
@@ -36,7 +37,7 @@ Item {
         height: size
         radius: 6 + (Theme.closedRadius - 6) * view.collapse
         source: MediaService.artSource
-        opacity: artVisible ? (MediaService.playing ? 1 : 0.6) : 0
+        opacity: heroVisible ? (MediaService.playing ? 1 : 0.6) : 0
         Behavior on opacity {
             NumberAnimation {
                 duration: Theme.fadeDuration
@@ -77,6 +78,7 @@ Item {
         Text {
             id: label
             anchors.verticalCenter: parent.verticalCenter
+            visible: view.heroVisible
             x: -box.scrollX
             wrapMode: Text.NoWrap
             textFormat: Text.PlainText

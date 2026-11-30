@@ -275,8 +275,8 @@ PanelWindow {
             color: MediaService.playing ? Theme.highlight : Theme.alpha(Theme.highlight, 0.4)
         }
         Island {
-            // The media player grows the island's album art itself (MediaMenu).
-            mediaArt: win.shownMode !== "media"
+            // The media player morphs the island's album art and title itself (MediaMenu).
+            mediaHeroes: win.shownMode !== "media"
             showProgress: false
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top

@@ -11,8 +11,8 @@ Pill {
     // Draw the media view (off in the bar, where bar/MediaChip.qml draws it on top so
     // that it can detach and collapse beside the island).
     property bool showMedia: true
-    // Draw the media view's album art (off when the expanded player morphs it).
-    property bool mediaArt: true
+    // Draw the media view's album art and title (off when the expanded player morphs them).
+    property bool mediaHeroes: true
     accent: Theme.border
     color: Theme.surface
     clip: true
@@ -125,7 +125,7 @@ Pill {
         id: media
         anchors.fill: parent
         visible: pill.showMedia
-        artVisible: pill.mediaArt
+        heroVisible: pill.mediaHeroes
     }
     PerimeterProgress {
         id: progressRing
