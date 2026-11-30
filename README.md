@@ -338,9 +338,11 @@ quickshell --no-duplicate
 The `--transitions` checks briefly show test surfaces without taking keyboard focus
 and exercise the actual render/close/reopen handoff. The default smoke checker
 copies the module into a temporary directory, runs a separate instance,
-and checks menu creation, search, submenu navigation, title/layout state, null
-workspace IDs, width limits, alert routing, full-map coverage, camera coordinates,
-and window-delegate identity across panning, moving and closing windows. It keeps menus closed and does not
+and checks menu creation, search, submenu navigation, Niri state, null workspace
+IDs, workspace layouts, battery states and island state selection. Island scenarios
+set `IslandController.facts` directly (instead of reading what is playing, focused or
+recording), and cover base priority, chips, and alerts/voice/prompts returning to
+the current base. It keeps menus closed and does not
 launch apps, connect devices, take photos, change display layouts, or execute
 session/power actions. Camera capture, real network connections and multi-monitor
 transitions still need hardware validation.

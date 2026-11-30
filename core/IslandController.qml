@@ -35,20 +35,30 @@ Singleton {
     // Priority: recording setup > Helium > fresh recording (first 5 s) > media (MPRIS)
     // > recording > clock. A base that loses to a higher one is shown collapsed beside
     // the island (bar/MediaChip.qml, bar/RecordingChip.qml).
-    readonly property bool recFresh: CaptureService.recording && CaptureService.recSecs < 5
+    //
+    // Every input to the base state, gathered in one object. The policy below reads
+    // only these facts, never a service; tests replace the binding with fixed facts.
+    property var facts: ({
+            "helium": heliumBase,
+            "media": MediaService.active,
+            "recording": CaptureService.recording,
+            "recSecs": CaptureService.recSecs,
+            "recStarting": CaptureService.starting
+        })
+    readonly property bool recFresh: facts.recording && facts.recSecs < 5
     readonly property string baseMode: {
-        if (CaptureService.starting)
+        if (facts.recStarting)
             return "recording"
-        if (heliumBase)
+        if (facts.helium)
             return "helium"
         if (recFresh)
             return "recording"
-        if (MediaService.active)
+        if (facts.media)
             return "media"
-        return CaptureService.recording ? "recording" : "clock"
+        return facts.recording ? "recording" : "clock"
     }
-    readonly property bool mediaChip: MediaService.active && baseMode !== "media"
-    readonly property bool recordingChip: CaptureService.recording && baseMode !== "recording"
+    readonly property bool mediaChip: facts.media && baseMode !== "media"
+    readonly property bool recordingChip: facts.recording && baseMode !== "recording"
     property string islandMode: baseMode
     // When the island shows something other than the clock as its base,
     // the date/time moves into the bar's right module.

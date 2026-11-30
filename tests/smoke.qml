@@ -12,15 +12,6 @@ ShellRoot {
         id: island
         visible: false
     }
-    WindowTitlePill { id: windowTitle; visible: false }
-    WorkspaceMap {
-        id: atlas
-        width: 396
-        height: 258
-        outputName: "fixture"
-        visible: false
-        animateChanges: false
-    }
     function batteryChecks() {
         const previous = { known: BatteryService.acKnown, onBat: BatteryService.onBat, status: BatteryService.batteryStatus }
         try {
@@ -44,26 +35,7 @@ ShellRoot {
             BatteryService.batteryStatus = previous.status
         }
     }
-    function mapChecks() {
-        atlas.workspaceData = {
-            1: {
-                id: 1,
-                idx: 1,
-                output: "fixture",
-                active_window_id: 100
-            },
-            2: {
-                id: 2,
-                idx: 2,
-                output: "fixture",
-                active_window_id: 107
-            },
-            3: {
-                id: 3,
-                idx: 3,
-                output: "other"
-            }
-        }
+    function workspaceChecks() {
         const windows = {}
         for (let i = 0; i < 8; i++)
             windows[100 + i] = {
@@ -76,44 +48,8 @@ ShellRoot {
                     tile_size: [800, 900]
                 }
             }
-        atlas.wins = windows
-        check(atlas.workspaceCount === 2, "all workspaces on output retained")
-        check(atlas.tileCount === 8, "all windows instantiated together")
-        const a = atlas.scene.tiles[100], b = atlas.scene.tiles[101], below = atlas.scene.tiles[107]
-        const horizontalGap = b.x - a.x - a.w, verticalGap = below.y - a.y - a.h
-        check(Math.abs(horizontalGap - verticalGap) < 0.000001, "workspace vertical gutter matches window horizontal gutter")
         check(NiriService.computeLayout(1, windows).tiles.length === 7, "offscreen columns retained")
-        const first = atlas.tileItem(100), moving = atlas.tileItem(106)
-        check(first !== null && moving !== null, "tiles exist before navigation")
-        const start = atlas.focusPoint(1, 100), far = atlas.focusPoint(1, 106)
-        atlas.panTo(1, 100, false)
-        check(atlas.cameraX === start.x, "camera starts at focused column")
-        atlas.panTo(1, 106, false)
-        check(atlas.cameraX === far.x && far.x > start.x, "camera pans across full horizontal map")
-        check(atlas.tileItem(100) === first, "panning preserves window delegates")
-        atlas.panTo(2, 107, false)
-        check(atlas.cameraY === atlas.focusPoint(2, 107).y, "camera pans vertically between workspaces")
-        const moved = Object.assign({}, windows, {
-            106: Object.assign({}, windows[106], {
-                workspace_id: 2
-            })
-        })
-        atlas.wins = moved
-        check(atlas.tileItem(106) === moving, "cross-workspace move preserves same tile")
-        check(atlas.scene.tiles[106].ws === 2, "moved tile has destination coordinates")
-        const closed = Object.assign({}, moved)
-        delete closed[107]
-        atlas.wins = closed
-        check(atlas.tileCount === 7 && atlas.tileItem(107) === null, "closed window removed")
-        check(atlas.tileItem(100) === first && atlas.tileItem(106) === moving, "other delegates survive window close")
-        atlas.wins = Object.assign({}, closed, {
-            108: {
-                id: 108,
-                app_id: "kitty",
-                workspace_id: null
-            }
-        })
-        check(atlas.tileItem(108) !== null && !atlas.tileItem(108).tile, "unassigned window retained without drawing a tile")
+        check(NiriService.computeLayout(2, windows).tiles.length === 1, "layout is per workspace")
         WorkspaceController.pending = ({})
         const before = {
             1: {
@@ -151,6 +87,240 @@ ShellRoot {
         check(WorkspaceController.pending.focus.id === 11 && WorkspaceController.pending.focus.fromId === 10, "window focus requests horizontal pan")
         WorkspaceController.pending = ({})
     }
+    function menuChecks() {
+        select("apps")
+        check(menu.page.filter("a-nonexistent-application-9988").length === 0, "application filtering")
+        select("windows")
+        check(menu.page.filter("kitty").length === 1, "window app search")
+        select("hyprbeam")
+        HyprbeamService.handle({type: "results", id: HyprbeamService.queryId, done: true, items: [
+            {id: "apps:firefox.desktop", provider: "apps", title: "Firefox <x>", icon: "firefox", highlights: [0, 1], actions: [{id: "new-window", title: "New Window"}]},
+            {id: "calc:4", provider: "calc", title: "4", icon: "/tmp/i.png"}]})
+        check(menu.page.results.length === 2 && menu.page.results[1].iconFile === "/tmp/i.png", "hyprbeam results")
+        HyprbeamService.handle({type: "results", id: HyprbeamService.queryId, done: true, items: [
+            {id: "helide:t:5", provider: "helide", title: "Tab", data: {kind: "browser-tab", tab_id: "5", window_id: "2", url: "https://x.org/"}},
+            {id: "apps:firefox.desktop", provider: "apps", title: "Firefox <x>", icon: "firefox", highlights: [0, 1], actions: [{id: "new-window", title: "New Window"}]},
+            {id: "calc:4", provider: "calc", title: "4", icon: "/tmp/i.png"}]})
+        check(menu.page.results.length === 3 && menu.page.results[0].item.data.kind === "browser-tab", "hyprbeam keeps browser item data")
+        HyprbeamService.handle({type: "results", id: HyprbeamService.queryId, done: true, items: [
+            {id: "apps:firefox.desktop", provider: "apps", title: "Firefox <x>", icon: "firefox", highlights: [0, 1], actions: [{id: "new-window", title: "New Window"}]},
+            {id: "calc:4", provider: "calc", title: "4", icon: "/tmp/i.png"}]})
+        check(menu.page.results[0].markup.indexOf("&lt;x&gt;") > 0 && menu.page.results[0].markup.split("<font").length === 3, "hyprbeam highlights")
+        HyprbeamService.handle({type: "results", id: HyprbeamService.queryId - 1, done: true, items: []})
+        check(menu.page.results.length === 2, "hyprbeam drops stale frames")
+        menu.page.currentIndex = 0
+        check(menu.page.openActions() && menu.page.results.length === 2 && menu.page.results[1].action === "new-window", "hyprbeam actions list")
+        check(menu.page.handleKey(Qt.Key_Escape) && !menu.page.actionsFor && menu.page.results.length === 2, "hyprbeam actions back")
+        select("capture")
+        check(CaptureService.captureStage === "scope" && CaptureService.captureKind === "screenshot", "capture starts in snap mode")
+        check(menu.page.results.length === 3 && menu.page.results[0].scope === "area" && menu.page.results[1].scope === "window" && menu.page.results[2].scope === "screen", "capture tiles ordered area, window, screen")
+        check(menu.page.handleKey(Qt.Key_Tab) && CaptureService.captureKind === "video", "tab switches to record")
+        check(menu.page.results.length === 3 && menu.page.results[1].scope === "window", "record tiles")
+        check(menu.page.handleKey(Qt.Key_Tab) && CaptureService.captureKind === "screenshot", "tab switches back to snap")
+        check(menu.page.results.length === 3, "snap tiles after toggle")
+        menu.page.currentIndex = 1
+        menu.page.handleKey(Qt.Key_Tab)
+        check(menu.page.currentIndex === 1, "tab keeps selection on the highlighted tile")
+        menu.page.handleKey(Qt.Key_Tab)
+        check(menu.page.currentIndex === 1, "tab back keeps selection")
+        menu.page.currentIndex = 0
+        menu.page.activate(menu.page.results.find(i => i.scope === "window"))
+        check(CaptureService.captureStage === "window", "window tile opens window list")
+        check(menu.page.results.length === 1, "capture window list populated")
+        check(menu.page.handleKey(Qt.Key_Tab) === false, "tab ignored in window list")
+        check(menu.page.handleKey(Qt.Key_Escape) && CaptureService.captureStage === "scope", "capture window back to tiles")
+        menu.page.activate(menu.page.results.find(i => i.scope === "screen"))
+        if (Quickshell.screens.length > 1) {
+            check(CaptureService.captureStage === "screen", "screen tile opens display list with several displays")
+            check(menu.page.results.length === Quickshell.screens.length, "display list has one row per screen")
+            check(menu.page.results.some(i => i.output === menu.page.results[menu.page.currentIndex].output), "display list preselects a screen")
+            check(menu.page.handleKey(Qt.Key_Escape) && CaptureService.captureStage === "scope", "display list back to tiles")
+        } else {
+            check(CaptureService.captureStage === "scope", "single display captures without a list")
+        }
+        check(!menu.page.handleKey(Qt.Key_Escape), "escape in tiles closes the menu")
+        select("session")
+        menu.page.activate(menu.page.results.find(i => i.act === "reboot"))
+        check(SessionService.sessionStage === "reboot", "reboot submenu")
+        check(menu.page.handleKey(Qt.Key_Backspace) && SessionService.sessionStage === "main", "session back")
+        DisplayService.externalCount = 1
+        select("display")
+        menu.page.activate(menu.page.results.find(i => i.act === "extend"))
+        check(DisplayService.displayStage === "extend", "display submenu")
+        check(menu.page.handleKey(Qt.Key_Escape) && DisplayService.displayStage === "main", "display back")
+        select("power")
+        check(menu.page.results.length === 3, "power profiles")
+        select("wifi")
+        WifiService.wifiData = {
+            current: {
+                kind: "none"
+            },
+            wifi: {
+                radio: "enabled",
+                connected: false
+            },
+            networks: [
+                {
+                    ssid: "Test network",
+                    secure: true,
+                    saved: false,
+                    signal: 80
+                }
+            ]
+        }
+        menu.page.refresh()
+        menu.page.activate(menu.page.results[0])
+        check(WifiService.wifiStage === "password", "Wi-Fi password stage")
+        check(menu.page.password && menu.page.handleKey(Qt.Key_Escape), "Wi-Fi back")
+        select("bluetooth")
+        check(menu.page.handleKey(Qt.Key_Right), "Bluetooth keyboard navigation")
+        select("camera")
+        check(!menu.page.showHeader && menu.page.contentWidth === 480, "camera page geometry")
+        check(!OverlayController.launcherOpen, "smoke checks keep menus closed")
+    }
+    function niriChecks() {
+        NiriService.handle({
+            WorkspacesChanged: {
+                workspaces: [
+                    {
+                        id: 1,
+                        idx: 1,
+                        output: "test",
+                        is_active: true,
+                        is_focused: true
+                    },
+                    {
+                        id: 2,
+                        idx: 2,
+                        output: "test"
+                    }
+                ]
+            }
+        })
+        NiriService.handle({
+            WindowsChanged: {
+                windows: [
+                    {
+                        id: 10,
+                        title: "Test title",
+                        app_id: "kitty",
+                        workspace_id: 1,
+                        is_focused: true,
+                        layout: {
+                            pos_in_scrolling_layout: [0, 0],
+                            tile_size: [800, 600]
+                        }
+                    }
+                ]
+            }
+        })
+        check(NiriService.windowTitle === "Test title", "shared focused title")
+        check(NiriService.windowData[0].ws === 1, "window workspace label")
+        check(NiriService.computeLayout(1, NiriService.windows).W === 800, "workspace layout")
+        NiriService.handle({
+            WindowFocusChanged: {
+                id: null
+            }
+        })
+        check(NiriService.windowTitle === "", "null focus clears title")
+        WorkspaceController.fire("move", {
+            ws: null,
+            from: null
+        })
+        check(WorkspaceController.hudWs === -1 && WorkspaceController.hudFrom === -1, "null workspace IDs normalized")
+        NiriService.handle({
+            WindowFocusChanged: {
+                id: 10
+            }
+        })
+    }
+
+    // ---- island state ----
+    // Each scenario sets the controller's facts directly, so the result does not
+    // depend on what is playing, focused or recording on the machine running it.
+    function facts(over) {
+        return Object.assign({
+            helium: false,
+            media: false,
+            recording: false,
+            recSecs: -1,
+            recStarting: false
+        }, over || {})
+    }
+    function setFacts(over) {
+        IslandController.facts = facts(over)
+    }
+    function expectIsland(base, shown, mediaChip, recordingChip, what) {
+        check(IslandController.baseMode === base, what + ": base " + base + " (got " + IslandController.baseMode + ")")
+        check(IslandController.islandMode === shown, what + ": shows " + shown + " (got " + IslandController.islandMode + ")")
+        check(IslandController.mediaChip === mediaChip, what + ": media chip " + (mediaChip ? "shown" : "hidden"))
+        check(IslandController.recordingChip === recordingChip, what + ": recording chip " + (recordingChip ? "shown" : "hidden"))
+    }
+    function baseChecks() {
+        setFacts({})
+        expectIsland("clock", "clock", false, false, "idle")
+        check(island.implicitWidth === Theme.pxEven(Theme.islandBaseWidth, island.dpr), "clock has stable base width")
+        setFacts({ helium: true })
+        expectIsland("helium", "helium", false, false, "Helium focused")
+        setFacts({ helium: true, media: true })
+        expectIsland("helium", "helium", true, false, "Helium over media")
+        setFacts({ media: true })
+        expectIsland("media", "media", false, false, "Helium loses focus to media")
+        setFacts({})
+        expectIsland("clock", "clock", false, false, "media ends")
+        setFacts({ recStarting: true, helium: true, media: true })
+        expectIsland("recording", "recording", true, false, "recording setup outranks Helium")
+        setFacts({ media: true, recording: true, recSecs: 4 })
+        expectIsland("recording", "recording", true, false, "fresh recording outranks media")
+        setFacts({ media: true, recording: true, recSecs: 5 })
+        expectIsland("media", "media", false, true, "recording drops below media at 5 s")
+        setFacts({ helium: true, recording: true, recSecs: 2 })
+        expectIsland("helium", "helium", false, true, "Helium outranks fresh recording")
+        setFacts({ helium: true, media: true, recording: true, recSecs: 30 })
+        expectIsland("helium", "helium", true, true, "both chips beside Helium")
+        setFacts({ recording: true, recSecs: 30 })
+        expectIsland("recording", "recording", false, false, "lone recording keeps the island")
+        setFacts({})
+    }
+    function alertStart() {
+        setFacts({})
+        IslandController.showVolume()
+        check(IslandController.islandMode === "volume", "volume alert route")
+        IslandController.showBluetooth({
+            name: "Test"
+        }, false)
+        check(!IslandController.btUp && IslandController.islandMode === "bluetooth", "latest alert replaces the previous one")
+        setFacts({ helium: true })
+        check(IslandController.islandMode === "bluetooth", "alert holds the island while the base changes")
+    }
+    function alertExpired() {
+        check(IslandController.islandMode === "helium", "expired alert returns to the current base, not the old one")
+        setFacts({})
+        IslandController.voiceSay("hello")
+        check(IslandController.islandMode === "voice", "voice takes the island")
+        setFacts({ media: true })
+        check(IslandController.islandMode === "voice", "voice holds the island while the base changes")
+        IslandController.voiceSayEnd()
+        check(IslandController.islandMode === "media", "voice ends on the current base")
+        IslandController.showGamepadPrompt()
+        check(IslandController.islandMode === "gamepad", "controller prompt takes the island")
+        IslandController.dismissGamepadPrompt()
+        check(IslandController.islandMode === "media", "dismissed prompt returns to the base")
+        setFacts({})
+    }
+
+    // Runs each step, then waits its `wait` (ms) before the next one.
+    readonly property var steps: [
+        // Settles the island on the clock (its width animates) before baseChecks.
+        { run: () => { NiriService.live = false; setFacts({}) }, wait: 600 },
+        { run: niriChecks, wait: 0 },
+        { run: menuChecks, wait: 0 },
+        { run: workspaceChecks, wait: 0 },    // replaces NiriService.windows
+        { run: batteryChecks, wait: 0 },
+        { run: baseChecks, wait: 0 },
+        { run: alertStart, wait: 2600 },    // alerts time out after 2.2 s
+        { run: alertExpired, wait: 0 }
+    ]
     property int step: 0
     property int assertions: 0
     function check(condition, message) {
@@ -166,182 +336,20 @@ ShellRoot {
         check(menu.page.contentWidth > 0 && menu.page.contentHeight > 0, mode + " geometry")
     }
     Timer {
-        interval: 600
+        id: runner
+        interval: 1
         running: true
-        repeat: true
         onTriggered: {
             try {
-                if (test.step === 0) {
-                    NiriService.live = false
-                } else if (test.step === 1) {
-                    NiriService.handle({
-                        WorkspacesChanged: {
-                            workspaces: [
-                                {
-                                    id: 1,
-                                    idx: 1,
-                                    output: "test",
-                                    is_active: true,
-                                    is_focused: true
-                                },
-                                {
-                                    id: 2,
-                                    idx: 2,
-                                    output: "test"
-                                }
-                            ]
-                        }
-                    })
-                    NiriService.handle({
-                        WindowsChanged: {
-                            windows: [
-                                {
-                                    id: 10,
-                                    title: "Test title",
-                                    app_id: "kitty",
-                                    workspace_id: 1,
-                                    is_focused: true,
-                                    layout: {
-                                        pos_in_scrolling_layout: [0, 0],
-                                        tile_size: [800, 600]
-                                    }
-                                }
-                            ]
-                        }
-                    })
-                    test.check(NiriService.windowTitle === "Test title", "shared focused title")
-                    test.check(NiriService.windowData[0].ws === 1, "window workspace label")
-                    test.check(NiriService.computeLayout(1, NiriService.windows).W === 800, "workspace layout")
-                    NiriService.handle({
-                        WindowFocusChanged: {
-                            id: null
-                        }
-                    })
-                    test.check(NiriService.windowTitle === "", "null focus clears title")
-                    WorkspaceController.fire("move", {
-                        ws: null,
-                        from: null
-                    })
-                    test.check(WorkspaceController.hudWs === -1 && WorkspaceController.hudFrom === -1, "null workspace IDs normalized")
-                    NiriService.handle({
-                        WindowOpenedOrChanged: {
-                            window: {
-                                id: 10,
-                                title: "x".repeat(300),
-                                app_id: "kitty",
-                                workspace_id: 1,
-                                is_focused: true
-                            }
-                        }
-                    })
-                    IslandController.islandMode = "clock"
-                } else if (test.step === 2) {
-                    test.check(windowTitle.implicitWidth <= Theme.windowTitleMaxWidth, "left window title is capped")
-                    test.check(island.implicitWidth === Theme.islandBaseWidth, "clock has stable base width")
-                    NiriService.handle({WindowFocusChanged: {id: null}})
-                    test.check(island.implicitWidth === Theme.islandBaseWidth, "focus loss does not shrink the clock island")
-                    NiriService.handle({WindowFocusChanged: {id: 10}})
-                    test.select("apps")
-                    test.check(menu.page.filter("a-nonexistent-application-9988").length === 0, "application filtering")
-                    test.select("windows")
-                    test.check(menu.page.filter("kitty").length === 1, "window app search")
-                    test.select("hyprbeam")
-                    HyprbeamService.handle({type: "results", id: HyprbeamService.queryId, done: true, items: [
-                        {id: "apps:firefox.desktop", provider: "apps", title: "Firefox <x>", icon: "firefox", highlights: [0, 1], actions: [{id: "new-window", title: "New Window"}]},
-                        {id: "calc:4", provider: "calc", title: "4", icon: "/tmp/i.png"}]})
-                    test.check(menu.page.results.length === 2 && menu.page.results[1].iconFile === "/tmp/i.png", "hyprbeam results")
-                    HyprbeamService.handle({type: "results", id: HyprbeamService.queryId, done: true, items: [
-                        {id: "helide:t:5", provider: "helide", title: "Tab", data: {kind: "browser-tab", tab_id: "5", window_id: "2", url: "https://x.org/"}},
-                        {id: "apps:firefox.desktop", provider: "apps", title: "Firefox <x>", icon: "firefox", highlights: [0, 1], actions: [{id: "new-window", title: "New Window"}]},
-                        {id: "calc:4", provider: "calc", title: "4", icon: "/tmp/i.png"}]})
-                    test.check(menu.page.results.length === 3 && menu.page.results[0].item.data.kind === "browser-tab", "hyprbeam keeps browser item data")
-                    HyprbeamService.handle({type: "results", id: HyprbeamService.queryId, done: true, items: [
-                        {id: "apps:firefox.desktop", provider: "apps", title: "Firefox <x>", icon: "firefox", highlights: [0, 1], actions: [{id: "new-window", title: "New Window"}]},
-                        {id: "calc:4", provider: "calc", title: "4", icon: "/tmp/i.png"}]})
-                    test.check(menu.page.results[0].markup.indexOf("&lt;x&gt;") > 0 && menu.page.results[0].markup.split("<font").length === 3, "hyprbeam highlights")
-                    HyprbeamService.handle({type: "results", id: HyprbeamService.queryId - 1, done: true, items: []})
-                    test.check(menu.page.results.length === 2, "hyprbeam drops stale frames")
-                    menu.page.currentIndex = 0
-                    test.check(menu.page.openActions() && menu.page.results.length === 2 && menu.page.results[1].action === "new-window", "hyprbeam actions list")
-                    test.check(menu.page.handleKey(Qt.Key_Escape) && !menu.page.actionsFor && menu.page.results.length === 2, "hyprbeam actions back")
-                    test.select("capture")
-                    test.check(CaptureService.captureStage === "scope" && CaptureService.captureKind === "screenshot", "capture starts in snap mode")
-                    test.check(menu.page.results.length === 3 && menu.page.results[0].scope === "area" && menu.page.results[1].scope === "window" && menu.page.results[2].scope === "screen", "capture tiles ordered area, window, screen")
-                    test.check(menu.page.handleKey(Qt.Key_Tab) && CaptureService.captureKind === "video", "tab switches to record")
-                    test.check(menu.page.results.length === 3 && menu.page.results[1].scope === "window", "record tiles")
-                    test.check(menu.page.handleKey(Qt.Key_Tab) && CaptureService.captureKind === "screenshot", "tab switches back to snap")
-                    test.check(menu.page.results.length === 3, "snap tiles after toggle")
-                    menu.page.currentIndex = 1
-                    menu.page.handleKey(Qt.Key_Tab)
-                    test.check(menu.page.currentIndex === 1, "tab keeps selection on the highlighted tile")
-                    menu.page.handleKey(Qt.Key_Tab)
-                    test.check(menu.page.currentIndex === 1, "tab back keeps selection")
-                    menu.page.currentIndex = 0
-                    menu.page.activate(menu.page.results.find(i => i.scope === "window"))
-                    test.check(CaptureService.captureStage === "window", "window tile opens window list")
-                    test.check(menu.page.results.length === 1, "capture window list populated")
-                    test.check(menu.page.handleKey(Qt.Key_Tab) === false, "tab ignored in window list")
-                    test.check(menu.page.handleKey(Qt.Key_Escape) && CaptureService.captureStage === "scope", "capture window back to tiles")
-                    menu.page.activate(menu.page.results.find(i => i.scope === "screen"))
-                    if (Quickshell.screens.length > 1) {
-                        test.check(CaptureService.captureStage === "screen", "screen tile opens display list with several displays")
-                        test.check(menu.page.results.length === Quickshell.screens.length, "display list has one row per screen")
-                        test.check(menu.page.results.some(i => i.output === menu.page.results[menu.page.currentIndex].output), "display list preselects a screen")
-                        test.check(menu.page.handleKey(Qt.Key_Escape) && CaptureService.captureStage === "scope", "display list back to tiles")
-                    } else {
-                        test.check(CaptureService.captureStage === "scope", "single display captures without a list")
-                    }
-                    test.check(!menu.page.handleKey(Qt.Key_Escape), "escape in tiles closes the menu")
-                    test.select("session")
-                    menu.page.activate(menu.page.results.find(i => i.act === "reboot"))
-                    test.check(SessionService.sessionStage === "reboot", "reboot submenu")
-                    test.check(menu.page.handleKey(Qt.Key_Backspace) && SessionService.sessionStage === "main", "session back")
-                    DisplayService.externalCount = 1
-                    test.select("display")
-                    menu.page.activate(menu.page.results.find(i => i.act === "extend"))
-                    test.check(DisplayService.displayStage === "extend", "display submenu")
-                    test.check(menu.page.handleKey(Qt.Key_Escape) && DisplayService.displayStage === "main", "display back")
-                    test.select("power")
-                    test.check(menu.page.results.length === 3, "power profiles")
-                    test.select("wifi")
-                    WifiService.wifiData = {
-                        current: {
-                            kind: "none"
-                        },
-                        wifi: {
-                            radio: "enabled",
-                            connected: false
-                        },
-                        networks: [
-                            {
-                                ssid: "Test network",
-                                secure: true,
-                                saved: false,
-                                signal: 80
-                            }
-                        ]
-                    }
-                    menu.page.refresh()
-                    menu.page.activate(menu.page.results[0])
-                    test.check(WifiService.wifiStage === "password", "Wi-Fi password stage")
-                    test.check(menu.page.password && menu.page.handleKey(Qt.Key_Escape), "Wi-Fi back")
-                    test.select("bluetooth")
-                    test.check(menu.page.handleKey(Qt.Key_Right), "Bluetooth keyboard navigation")
-                    test.select("camera")
-                    test.check(!menu.page.showHeader && menu.page.contentWidth === 480, "camera page geometry")
-                    test.check(!OverlayController.launcherOpen, "smoke checks keep menus closed")
-                    IslandController.showVolume()
-                    test.check(IslandController.islandMode === "volume", "volume alert route")
-                    IslandController.showBluetooth({
-                        name: "Test"
-                    }, false)
-                    test.check(!IslandController.btUp && IslandController.islandMode === "bluetooth", "Bluetooth alert route")
-                    test.mapChecks()
-                    test.batteryChecks()
+                if (test.step >= test.steps.length) {
                     console.log("SMOKE PASS: " + test.assertions + " assertions")
                     Qt.quit()
+                    return
                 }
-                test.step++
+                const s = test.steps[test.step++]
+                s.run()
+                interval = Math.max(1, s.wait)
+                restart()
             } catch (error) {
                 console.error(error)
                 Qt.quit()

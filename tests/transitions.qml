@@ -39,7 +39,8 @@ ShellRoot {
             try {
                 const pill = test.menuPill()
                 const horizontal = (test.closingWidth - pill.width) / (test.closingWidth - menu.closedWidth)
-                const vertical = (test.closingHeight - pill.height) / (test.closingHeight - Theme.barHeight)
+                // The collapsed height is snapped to whole device pixels, like the bar island.
+                const vertical = (test.closingHeight - pill.height) / (test.closingHeight - Theme.px(Theme.barHeight, menu.devicePixelRatio))
                 test.check(horizontal > 0 && horizontal < 1 && vertical > 0 && vertical < 1, "width and height are both shrinking before collapse ends")
                 test.check(Math.abs(horizontal - vertical) < 0.0001, "width and height share the same collapse progress")
             } catch (error) {
@@ -145,6 +146,7 @@ ShellRoot {
                     break
                 case 6:
                     test.check(hud.e === 0, "switcher returns to the resting pill")
+                    test.check(hud.pillWidthFor("x".repeat(300)) <= Math.ceil(Theme.windowTitleMaxWidth * hud.devicePixelRatio) / hud.devicePixelRatio, "resting window title is capped")
                     console.log("TRANSITIONS PASS: " + test.assertions + " assertions")
                     Qt.quit()
                 }
