@@ -450,7 +450,11 @@ PanelWindow {
     }
 
     property real overlayOn: pillIsTile ? 0 : 1
+    // Crossfade only at rest, where tile and stand-in sit in the same place. Open,
+    // the tile follows niri's camera while the stand-in doesn't, so fading one out
+    // over the other shows a double pill: swap instantly.
     Behavior on overlayOn {
+        enabled: sw.e < 0.05
         NumberAnimation {
             duration: 150
         }
