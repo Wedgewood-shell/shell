@@ -19,8 +19,6 @@ Item {
     // 1 while the menu covers the island: the pill hides with the island when it
     // lies over it, and stays as a chip beside it.
     property real covered: 0
-    // Hidden outright (the expanded player grew out of it and covers it).
-    property bool hidden: false
     // The open menu's left edge (Infinity without one): the chip moves left out of its way.
     property real menuLeft: Infinity
     property real collapse: IslandController.mediaChip ? 1 : 0
@@ -32,7 +30,8 @@ Item {
     }
     // Shown as the island's media view, or as the chip; hidden while an alert or
     // the voice view has the island (they would be covered otherwise).
-    readonly property bool shown: MediaService.active && (IslandController.mediaChip || IslandController.islandMode === "media")
+    // (Also while the expanded player is open, even with the media idle.)
+    readonly property bool shown: (MediaService.active || (IslandController.facts.mediaFocus && MediaService.player !== null)) && (IslandController.mediaChip || IslandController.islandMode === "media")
 
     readonly property real chipSize: Theme.px(Theme.barHeight, dpr)
     // Width plus gap this chip takes beside the island (follows the collapse).
@@ -47,7 +46,7 @@ Item {
             duration: Theme.fadeDuration
         }
     }
-    opacity: hidden ? 0 : shownFade * (1 - covered * (1 - collapse))
+    opacity: shownFade * (1 - covered * (1 - collapse))
     visible: opacity > 0
 
     Rectangle {

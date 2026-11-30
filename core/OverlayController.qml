@@ -33,19 +33,15 @@ Singleton {
     property real menuLeft: 0
     property real menuRight: 0
     readonly property real islandWidth: islandWidths[launcherScreen] !== undefined ? islandWidths[launcherScreen] : 300
-    // Where the menu grows from, when not the island: {offset, width} relative to the
-    // output's centre (the collapsed media chip), and whether it opened on hover (it
-    // then leaves the keyboard alone and closes when the pointer leaves it).
-    property var launcherOrigin: null
+    // The media player opened on hover: it leaves the keyboard alone and closes when
+    // the pointer leaves it.
     property bool launcherHover: false
-    // The collapsed media chip, per screen ({offset, width}), while it is shown.
-    property var mediaChips: ({})
-    function setMediaChip(name, geom) {
-        mediaChips = Object.assign({}, mediaChips, {
-                                       [name]: geom
-                                   })
-    }
-    // The expanded media player: from the media chip if it is shown, else the island.
+    // The island shows the media while the player is open (or about to open), even
+    // when the address bar has it or the media has gone idle. A collapsed media chip
+    // then merges back into the island first, and the player expands from there.
+    property bool mediaFocus: false
+    property string mediaScreen: ""
+    property bool mediaHover: false
     function openMedia(screen, hover) {
         if (!MediaService.player)
             return
@@ -59,16 +55,39 @@ Singleton {
             launcherOpen = false
             return
         }
+        if (mediaMerge.running) {      // already merging; a key press keeps it open
+            if (!hover)
+                mediaHover = false
+            return
+        }
         if (launcherOpen)
             launcherOpen = false
         dismissHud()
-        launcherScreen = screen
-        launcherOrigin = IslandController.mediaChip && mediaChips[screen] ? mediaChips[screen] : null
-        launcherHover = hover
+        mediaScreen = screen
+        mediaHover = hover
+        const merge = IslandController.islandMode !== "media"
+        mediaFocus = true
+        if (merge)
+            mediaMerge.restart()
+        else
+            showMedia()
+    }
+    function showMedia() {
+        launcherScreen = mediaScreen
+        launcherHover = mediaHover
         launcherMode = "media"
         resetStages()
         launcherOpen = true
     }
+    // The island's morph into the media view (and the chip's merge) takes 420 ms.
+    Timer {
+        id: mediaMerge
+        interval: 460
+        onTriggered: root.showMedia()
+    }
+    // Back to the usual base once the player has collapsed into the island again.
+    onLauncherMappedChanged: if (!launcherMapped && !launcherOpen && !mediaMerge.running)
+        mediaFocus = false
     function toggleMedia() {
         focusedForMedia.running = true
     }
@@ -95,8 +114,8 @@ Singleton {
                 try {
                     root.launcherScreen = JSON.parse(text).name
                 } catch (e) {}
-                root.launcherOrigin = null
                 root.launcherHover = false
+                root.mediaFocus = false
                 root.launcherMode = root.pendingMode
                 root.resetStages()
                 if (root.pendingMode === "windows")
@@ -115,8 +134,8 @@ Singleton {
         if (mode === "hyprbeam")
             HyprbeamService.warm()   // spawns the bridge while niri reports the output
         if (launcherOpen) {            // switch mode in place
-            launcherOrigin = null
             launcherHover = false
+            mediaFocus = false
             launcherMode = mode
             resetStages()
             if (mode === "windows")

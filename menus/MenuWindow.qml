@@ -58,21 +58,12 @@ PanelWindow {
             easing.type: Easing.OutQuad
         }
     }
-    // Grows out of something other than the island (the collapsed media chip): it then
-    // keeps that shape's right edge, growing leftwards, away from the island.
-    readonly property var origin: OverlayController.launcherOrigin
-    readonly property real closedWidth: origin ? origin.width : OverlayController.islandWidths[screen ? screen.name : OverlayController.launcherScreen] ?? 300
+    readonly property real closedWidth: OverlayController.islandWidths[screen ? screen.name : OverlayController.launcherScreen] ?? 300
     // Where the bar's island sits (off centre while chips are beside it). The closed
     // pill lies exactly over it and moves to the centre with the same progress as
     // its width, so the morph stays one shape.
-    readonly property real closedOffset: origin ? origin.offset : OverlayController.islandOffsets[screen ? screen.name : OverlayController.launcherScreen] ?? 0
-    readonly property real pillOffset: {
-        if (origin) {
-            const right = origin.offset + origin.width * pillScale.xScale / 2
-            return Math.round((right - pill.width * pillScale.xScale / 2) * devicePixelRatio) / devicePixelRatio
-        }
-        return inPlace ? closedOffset : closedOffset * (1 - morphT)
-    }
+    readonly property real closedOffset: OverlayController.islandOffsets[screen ? screen.name : OverlayController.launcherScreen] ?? 0
+    readonly property real pillOffset: inPlace ? closedOffset : closedOffset * (1 - morphT)
     // How far the pill is from closed (0) to open (1): its morph progress, read off
     // whichever dimension changes more (either can be nearly equal).
     readonly property real morphT: {
@@ -266,18 +257,7 @@ PanelWindow {
             onHoveredChanged: if (hovered)
                 win.hoverSeen = true
         }
-        // Grown from the media chip: its album art stands in for the island.
-        AlbumArt {
-            visible: win.origin !== null
-            anchors.right: parent.right
-            width: geometry.collapsedHeight
-            height: geometry.collapsedHeight
-            radius: Theme.closedRadius
-            source: MediaService.artUrl
-            opacity: handoff.islandOpacity
-        }
         Island {
-            visible: win.origin === null
             showProgress: false
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top

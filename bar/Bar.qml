@@ -147,10 +147,7 @@ PanelWindow {
             }
             // The open menu covers the island (it morphs out of it), so the island
             // hides under it; chips beside it stay (see MediaChip.covered).
-            // (Not when the media player grows out of the media chip instead.)
-            readonly property bool menuHereBusy: OverlayController.launcherBusy && OverlayController.launcherScreen === bar.modelData.name
-            readonly property bool fromChip: OverlayController.launcherMode === "media" && OverlayController.launcherOrigin !== null
-            property real covered: menuHereBusy && !fromChip ? 1 : 0
+            property real covered: OverlayController.launcherBusy && OverlayController.launcherScreen === bar.modelData.name ? 1 : 0
             Behavior on covered {
                 NumberAnimation {
                     duration: Theme.islandFadeDuration
@@ -192,21 +189,10 @@ PanelWindow {
                 dpr: island.dpr
                 islandWidth: island.width
                 covered: islandGroup.covered
-                // The player grows out of the chip itself: the chip hides under it
-                // rather than moving out of its way.
-                hidden: islandGroup.menuHereBusy && islandGroup.fromChip
-                menuLeft: OverlayController.launcherMode === "media" ? Infinity : islandGroup.menuLeft
                 HoverHandler {
                     id: chipHover
                     enabled: IslandController.mediaChip
                 }
-                // Where the collapsed chip is drawn (relative to the output's centre),
-                // so the player can grow out of it.
-                readonly property var geom: collapse === 1 && IslandController.mediaChip ? ({
-                        offset: islandGroup.centerOffset + (x + width / 2 - islandGroup.width / 2) * groupScale.xScale,
-                        width: width
-                    }) : null
-                onGeomChanged: OverlayController.setMediaChip(bar.modelData.name, geom)
             }
             Timer {
                 interval: 350

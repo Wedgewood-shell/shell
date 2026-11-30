@@ -32,7 +32,7 @@ Singleton {
         onTriggered: root.heliumHold = false
     }
     readonly property bool heliumBase: HeliumService.active || (OverlayController.launcherOpen && OverlayController.launcherMode === "address") || (heliumHold && HeliumService.lastFocusedId !== 0)
-    // Priority: recording setup > Helium > fresh recording (first 5 s) > media (MPRIS)
+    // Priority: the open media player (OverlayController.mediaFocus) > recording setup > Helium > fresh recording (first 5 s) > media (MPRIS)
     // > recording > clock. A base that loses to a higher one is shown collapsed beside
     // the island (bar/MediaChip.qml, bar/RecordingChip.qml).
     //
@@ -43,10 +43,13 @@ Singleton {
             "media": MediaService.active,
             "recording": CaptureService.recording,
             "recSecs": CaptureService.recSecs,
-            "recStarting": CaptureService.starting
+            "recStarting": CaptureService.starting,
+            "mediaFocus": OverlayController.mediaFocus
         })
     readonly property bool recFresh: facts.recording && facts.recSecs < 5
     readonly property string baseMode: {
+        if (facts.mediaFocus)
+            return "media"
         if (facts.recStarting)
             return "recording"
         if (facts.helium)
