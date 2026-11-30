@@ -10,8 +10,7 @@ Item {
     property real dpr: 1
     property real islandWidth: Theme.islandBaseWidth
     readonly property bool shown: IslandController.recordingChip
-    // Width plus gap this chip takes beside the island (0 while hidden); the media
-    // chip makes room by it.
+    // Width plus gap this chip takes beside the island (0 while hidden).
     property real slot: shown ? width + Theme.chipGap : 0
     Behavior on slot {
         NumberAnimation {
@@ -20,7 +19,9 @@ Item {
         }
     }
     readonly property real chipSize: Theme.px(Theme.barHeight, dpr)
-    x: islandWidth + Theme.chipGap
+    // The open menu's right edge (-Infinity without one): the chip moves right out of its way.
+    property real menuRight: -Infinity
+    x: Math.max(islandWidth, menuRight) + Theme.chipGap
     width: Math.max(chipSize, row.implicitWidth + 2 * 14)
     height: chipSize
     opacity: shown ? 1 : 0

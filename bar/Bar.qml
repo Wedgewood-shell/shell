@@ -118,7 +118,7 @@ PanelWindow {
 
         // Left: focused window / switcher lives in WindowSwitcher (its own surface).
 
-        // ---- center: dynamic island (+ the media chip beside it) ----
+        // ---- center: dynamic island (+ media chip left of it, recording chip right) ----
         // The island and the chip scale together for the compact bar, about the
         // island's centre (the island stays centred; the chip hangs off its right).
         Item {
@@ -129,7 +129,7 @@ PanelWindow {
             anchors.alignWhenCentered: false
             // The island and its chips are centred together: the island moves left by
             // half of what the chips take, snapped to whole device pixels.
-            readonly property real centerOffset: -Math.round((recChip.slot + mediaChip.slot) / 2 * island.dpr) / island.dpr
+            readonly property real centerOffset: Math.round((mediaChip.slot - recChip.slot) / 2 * island.dpr) / island.dpr
             anchors.horizontalCenterOffset: centerOffset
             // The menu grows from (and collapses back to) the island where it is.
             onCenterOffsetChanged: OverlayController.setIslandOffset(bar.modelData.name, centerOffset)
@@ -140,21 +140,34 @@ PanelWindow {
             // also when compact (see Theme.compactLength).
             y: Theme.compactTopFor(height, island.dpr) * bar.c
             transform: Scale {
+                id: groupScale
                 origin.x: islandGroup.width / 2
                 xScale: 1 + (Theme.compactLengthEven(island.width, island.dpr) / Math.max(1, island.width) - 1) * bar.c
                 yScale: 1 + (Theme.compactLength(island.height, island.dpr) / Math.max(1, island.height) - 1) * bar.c
             }
-            opacity: (OverlayController.launcherBusy && OverlayController.launcherScreen === bar.modelData.name) ? 0 : 1
-            Behavior on opacity {
+            // The open menu covers the island (it morphs out of it), so the island
+            // hides under it; chips beside it stay (see MediaChip.covered).
+            property real covered: (OverlayController.launcherBusy && OverlayController.launcherScreen === bar.modelData.name) ? 1 : 0
+            Behavior on covered {
                 NumberAnimation {
                     duration: Theme.islandFadeDuration
                 }
             }
+            // The menu's edges in this item's coordinates (x = 0 is the island's left
+            // edge), so the chips beside the island stay clear of the open menu.
+            readonly property bool menuHere: OverlayController.launcherScreen === bar.modelData.name && OverlayController.menuRight > OverlayController.menuLeft
+            // (Unscaled: on a compact bar this item scales about its centre.)
+            function local(x) {
+                return (x - centerOffset) / groupScale.xScale + width / 2
+            }
+            readonly property real menuLeft: menuHere ? local(OverlayController.menuLeft) : Infinity
+            readonly property real menuRight: menuHere ? local(OverlayController.menuRight) : -Infinity
 
             Island {
                 id: island
                 dpr: bar.devicePixelRatio
                 showMedia: false    // the media pill below draws it
+                opacity: 1 - islandGroup.covered
                 onImplicitWidthChanged: OverlayController.setIslandWidth(bar.modelData.name, implicitWidth)
                 Component.onCompleted: OverlayController.setIslandWidth(bar.modelData.name, implicitWidth)
             }
@@ -164,12 +177,14 @@ PanelWindow {
                 id: recChip
                 dpr: island.dpr
                 islandWidth: island.width
+                menuRight: islandGroup.menuRight
             }
             MediaChip {
                 id: mediaChip
                 dpr: island.dpr
                 islandWidth: island.width
-                beside: recChip.slot
+                covered: islandGroup.covered
+                menuLeft: islandGroup.menuLeft
             }
         }
 

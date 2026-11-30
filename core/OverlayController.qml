@@ -27,6 +27,11 @@ Singleton {
                                           [name]: x
                                       })
     }
+    // The open menu pill's horizontal extent on launcherScreen, relative to the
+    // output's centre, while it is on screen (chips beside the island move out of
+    // its way). Zero width when there is none.
+    property real menuLeft: 0
+    property real menuRight: 0
     readonly property real islandWidth: islandWidths[launcherScreen] !== undefined ? islandWidths[launcherScreen] : 300
     property string launcherMode: "apps"      // a MenuWindow.pages key: "apps" | "hyprbeam" | "windows" | …
     property string pendingMode: "apps"

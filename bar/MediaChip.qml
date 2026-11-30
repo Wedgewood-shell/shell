@@ -5,7 +5,7 @@ import ".."
 // The media pill in the bar. With media as the island's base state it lies exactly
 // over the island and is the island's media view (the island itself draws none).
 // When a higher base state (Helium's address bar) takes the island, it detaches and
-// collapses to the right into a square chip beside it: the album art grows to fill
+// collapses to the left into a square chip beside it: the album art grows to fill
 // it edge to edge while the title fades out. Its border is the track's progress,
 // filling clockwise (dimmed while paused), expanded or collapsed.
 //
@@ -16,8 +16,11 @@ Item {
     // The island's current (animating) width, so the pill follows it exactly.
     property real islandWidth: Theme.islandMediaWidth
     // 0 = over the island, 1 = collapsed beside it.
-    // Extra offset when collapsed: the recording chip sits between island and this chip.
-    property real beside: 0
+    // 1 while the menu covers the island: the pill hides with the island when it
+    // lies over it, and stays as a chip beside it.
+    property real covered: 0
+    // The open menu's left edge (Infinity without one): the chip moves left out of its way.
+    property real menuLeft: Infinity
     property real collapse: IslandController.mediaChip ? 1 : 0
     Behavior on collapse {
         NumberAnimation {
@@ -32,16 +35,18 @@ Item {
     readonly property real chipSize: Theme.px(Theme.barHeight, dpr)
     // Width plus gap this chip takes beside the island (follows the collapse).
     readonly property real slot: shown ? (chipSize + Theme.chipGap) * collapse : 0
-    x: (islandWidth + Theme.chipGap + beside) * collapse
+    readonly property real restX: -(chipSize + Theme.chipGap) * collapse
+    x: restX + Math.min(0, menuLeft - Theme.chipGap - width - restX) * collapse
     width: islandWidth + (chipSize - islandWidth) * collapse
     height: chipSize
-    opacity: shown ? 1 : 0
-    visible: opacity > 0
-    Behavior on opacity {
+    property real shownFade: shown ? 1 : 0
+    Behavior on shownFade {
         NumberAnimation {
             duration: Theme.fadeDuration
         }
     }
+    opacity: shownFade * (1 - covered * (1 - collapse))
+    visible: opacity > 0
 
     Rectangle {
         anchors.fill: parent

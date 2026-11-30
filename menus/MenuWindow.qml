@@ -196,6 +196,13 @@ PanelWindow {
             field.forceActiveFocus()
         }
     }
+    // As drawn: scaled about its centre on a compact bar.
+    readonly property real pillCenter: pill.x + pill.width / 2 - contentItem.width / 2
+    readonly property real pillHalf: pill.width * pillScale.xScale / 2
+    readonly property real pillLeft: visible ? pillCenter - pillHalf : 0
+    readonly property real pillRight: visible ? pillCenter + pillHalf : 0
+    onPillLeftChanged: OverlayController.menuLeft = pillLeft
+    onPillRightChanged: OverlayController.menuRight = pillRight
     Rectangle {
         id: pill
         anchors.horizontalCenter: parent.horizontalCenter
@@ -204,6 +211,7 @@ PanelWindow {
         // Closed on a compact bar it matches the bar's island exactly (see Bar.qml).
         y: Theme.topMargin + (Theme.compactTopFor(geometry.collapsedHeight, win.devicePixelRatio) - Theme.topMargin) * win.closedC
         transform: Scale {
+            id: pillScale
             origin.x: pill.width / 2
             xScale: 1 + (Theme.compactLengthEven(pill.width, win.devicePixelRatio) / Math.max(1, pill.width) - 1) * win.closedC
             yScale: 1 + (Theme.compactLength(pill.height, win.devicePixelRatio) / Math.max(1, pill.height) - 1) * win.closedC

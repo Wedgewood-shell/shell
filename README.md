@@ -48,7 +48,7 @@ Base states, by priority (`IslandController.baseMode`): recording setup
 while the recorder starts) > Helium's address bar (a Helium window focused) >
 a recording's first 5 s > media > the recording afterwards > clock. A recording that
 loses to a higher base collapses into a chip (blinker + elapsed time,
-`bar/RecordingChip.qml`) right of the island, with the media chip further right. Any base other than the clock moves the
+`bar/RecordingChip.qml`) right of the island; a collapsed media chip sits left of it. Any base other than the clock moves the
 date/time into the bar's right module. Media (`MediaService`, MPRIS): the playing
 player, else the last one that played; active while playing and for 30 s after
 it pauses. Its view (`island/views/MediaView.qml`, 420 px) shows album art and
@@ -57,9 +57,11 @@ filling clockwise from the top (`components/PerimeterProgress.qml`, shared with 
 page-load ring), dimmed while paused. In the bar the media is drawn by
 `bar/MediaChip.qml`, a pill lying exactly over the island (whose own media view is
 off there). When the address bar takes the island, that pill detaches and
-collapses to the right into a square chip beside it (one `collapse` value morphs
+collapses to the left into a square chip beside it (one `collapse` value morphs
 position, size, art and text together) while the island grows underneath; the
-album art then fills the chip edge to edge. The reverse expands it back.
+album art then fills the chip edge to edge. The reverse expands it back. Chips beside the island stay while a menu is
+open: the island hides under the menu, and the chips move out with the menu's edges
+(`OverlayController.menuLeft`/`menuRight`) so they are never covered.
 The status pill uses a larger battery indicator with the percentage inside while
 on battery, a lightning bolt while charging, and a plug when externally powered
 without charging. AC state is used to distinguish plugged-in from discharging.
