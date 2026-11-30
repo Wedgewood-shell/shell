@@ -25,6 +25,9 @@ Scope {
         function volume(): void {
             IslandController.showVolume()
         }
+        function gamepad(): void {
+            IslandController.showGamepadPrompt()
+        }
         function bluetooth(): void {
             for (const d of Bluetooth.devices.values)
                 if (d.connected) {

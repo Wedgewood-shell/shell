@@ -34,7 +34,21 @@ Singleton {
     Connections {
         target: BluetoothService
         function onConnectionChanged(device, connected) {
-            IslandController.showBluetooth(device, connected)
+            // A controller's connection is announced by the Niriplay prompt instead.
+            if (!(connected && GamepadService.isPad(device)))
+                IslandController.showBluetooth(device, connected)
+        }
+    }
+    Connections {
+        target: GamepadService
+        function onNewPad() {
+            IslandController.showGamepadPrompt()
+        }
+        function onPadsGone() {
+            IslandController.dismissGamepadPrompt()
+        }
+        function onAction(name) {
+            IslandController.gamepadAction(name)
         }
     }
     Connections {

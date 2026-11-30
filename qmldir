@@ -57,6 +57,7 @@ IslandHandoff components/IslandHandoff.qml
 IslandMorph components/IslandMorph.qml
 BatteryIndicator components/BatteryIndicator.qml
 VoiceView island/views/VoiceView.qml
+GamepadView island/views/GamepadView.qml
 singleton BarMode core/BarMode.qml
 singleton FullscreenBar core/FullscreenBar.qml
 BarModeFollower components/BarModeFollower.qml
@@ -70,4 +71,5 @@ AlertView island/views/AlertView.qml
 singleton SwitcherController core/SwitcherController.qml
 SwitcherList workspace/SwitcherList.qml
 singleton FreezeController core/FreezeController.qml
+singleton GamepadService services/GamepadService.qml
 FreezeOverlay core/FreezeOverlay.qml

@@ -38,11 +38,16 @@ Singleton {
     // When the island shows something other than the clock as its base,
     // the date/time moves into the bar's right module.
     readonly property bool clockInBar: baseMode !== "clock"
-    onBaseModeChanged: if (!islandTimer.running) islandMode = voiceActive ? "voice" : baseMode
+    // The controller prompt outranks the base state (see the gamepad prompt below).
+    readonly property string restMode: gamepadPrompt ? "gamepad" : baseMode
+    function resting() {
+        return voiceActive ? "voice" : restMode
+    }
+    onBaseModeChanged: if (!islandTimer.running) islandMode = resting()
     Timer {
         id: islandTimer
         interval: 2200
-        onTriggered: root.islandMode = root.voiceActive ? "voice" : root.baseMode
+        onTriggered: root.islandMode = root.resting()
     }
 
     // Voice conversation (ephemeral): what the assistant says / the live
@@ -65,7 +70,7 @@ Singleton {
         voiceActive = false
         voiceText = ""
         if (!islandTimer.running)
-            islandMode = baseMode
+            islandMode = resting()
     }
     // Failsafe so a lost "speech ended" message can't pin the island.
     Timer {
@@ -118,5 +123,44 @@ Singleton {
     }
     function showNetwork() {
         show("network")
+    }
+
+    // Controller prompt (persistent until answered or timed out): a Bluetooth controller
+    // connected, so offer to launch Niriplay. Driven by the controller itself through
+    // GamepadService: left/right move the highlight, A picks, B dismisses.
+    property bool gamepadPrompt: false
+    property int gamepadChoice: 0 // 0 yes, 1 no
+    Timer {
+        id: gamepadTimer
+        interval: 10000
+        onTriggered: root.dismissGamepadPrompt()
+    }
+    function showGamepadPrompt() {
+        gamepadPrompt = true
+        gamepadChoice = 0
+        gamepadTimer.restart()
+        islandMode = "gamepad"
+    }
+    function dismissGamepadPrompt() {
+        if (!gamepadPrompt)
+            return
+        gamepadPrompt = false
+        gamepadTimer.stop()
+        if (!islandTimer.running)
+            islandMode = resting()
+    }
+    function gamepadAction(name) {
+        if (!gamepadPrompt)
+            return
+        if (name === "left" || name === "right") {
+            gamepadChoice = name === "left" ? 0 : 1
+            gamepadTimer.restart()
+        } else if (name === "confirm") {
+            if (gamepadChoice === 0)
+                Quickshell.execDetached(["/usr/bin/niriplay"])
+            dismissGamepadPrompt()
+        } else if (name === "back") {
+            dismissGamepadPrompt()
+        }
     }
 }

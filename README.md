@@ -268,6 +268,13 @@ Existing preview hooks also remain: `launcher btfake`, `launcher newdisplay`,
 `island network <kind>`, `island brightness`, `island battery`, `island volume`,
 and `island bluetooth`.
 
+Game controllers (`services/GamepadService.qml`): when a Bluetooth controller connects,
+or is already connected at startup, the island asks whether to launch Niriplay (Yes / No).
+The controller drives it: left/right moves the highlight, A confirms, B dismisses, and it
+times out after 10 seconds. Input comes from `scripts/gamepad-input.py`, which reads
+`/dev/input/js*` only while a controller is connected (the user needs read access, e.g.
+the `input` group). Preview with `quickshell ipc call island gamepad`.
+
 ## Dependencies
 
 Quickshell with Qt Quick, Wayland layer-shell support, Qt Multimedia, and its

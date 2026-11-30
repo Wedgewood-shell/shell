@@ -33,6 +33,8 @@ Pill {
             return Theme.islandHeliumWidth
         case "media":
             return Theme.islandMediaWidth
+        case "gamepad":
+            return Theme.islandPromptWidth
         default:
             return Theme.islandBaseWidth
         }
@@ -54,6 +56,10 @@ Pill {
     }
     VoiceView {
         id: voice
+        anchors.fill: parent
+    }
+    GamepadView {
+        id: gamepad
         anchors.fill: parent
     }
     MediaView {
