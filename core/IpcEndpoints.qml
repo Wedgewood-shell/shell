@@ -8,7 +8,7 @@ Scope {
     IpcHandler {
         target: "island"
         function hotEdge(edge: string, phase: int): void {
-            if (!["left", "right", "top", "bottom"].includes(edge) || phase < 0 || phase > 2)
+            if (!["left", "right", "top", "bottom"].includes(edge) || phase < 0 || phase > 3)
                 return
             IslandController.hotEdge = phase === 0 ? "" : edge
             IslandController.hotEdgePhase = phase

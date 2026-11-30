@@ -26,7 +26,14 @@ Pill {
         anchors.fill: parent
         z: 102
         readonly property string edge: IslandController.hotEdge
-        opacity: IslandController.hotEdgePhase === 1 ? 1 : IslandController.hotEdgePhase === 2 ? 0.45 : 0
+        opacity: {
+            switch (IslandController.hotEdgePhase) {
+            case 1: return 1
+            case 2: return 0.45
+            case 3: return 0.30
+            default: return 0
+            }
+        }
         Behavior on opacity { NumberAnimation { duration: 140 } }
         onEdgeChanged: if (edge !== "") requestPaint()
         onWidthChanged: requestPaint()
