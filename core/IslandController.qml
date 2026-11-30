@@ -6,6 +6,8 @@ import ".."
 
 Singleton {
     id: root
+    property string hotEdge: ""
+    property int hotEdgePhase: 0
     // Base state: persists while its condition holds ("clock" is the default;
     // other base states override it). Ephemeral states (alerts, menus) are
     // timed / user-driven and fall back to the current base state.

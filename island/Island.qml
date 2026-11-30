@@ -20,6 +20,52 @@ Pill {
         visible: pill.framed
         border.color: pill.accent
     }
+    // Trace just the active side of the island. A dimmer glow shows the grace period.
+    Canvas {
+        id: edgeGlow
+        anchors.fill: parent
+        z: 102
+        readonly property string edge: IslandController.hotEdge
+        opacity: IslandController.hotEdgePhase === 1 ? 1 : IslandController.hotEdgePhase === 2 ? 0.45 : 0
+        Behavior on opacity { NumberAnimation { duration: 140 } }
+        onEdgeChanged: if (edge !== "") requestPaint()
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.reset()
+            ctx.clearRect(0, 0, width, height)
+            if (edge === "")
+                return
+            const w = width - 2
+            const h = height - 2
+            const r = Math.min(Theme.closedRadius, w / 2, h / 2)
+            if (r <= 0)
+                return
+            ctx.translate(1, 1)
+            ctx.beginPath()
+            if (edge === "left") {
+                ctx.arc(r, h - r, r, 3 * Math.PI / 4, Math.PI)
+                ctx.arc(r, r, r, Math.PI, 5 * Math.PI / 4)
+            } else if (edge === "right") {
+                ctx.arc(w - r, r, r, -Math.PI / 4, 0)
+                ctx.arc(w - r, h - r, r, 0, Math.PI / 4)
+            } else if (edge === "top") {
+                ctx.arc(r, r, r, 5 * Math.PI / 4, 3 * Math.PI / 2)
+                ctx.arc(w - r, r, r, 3 * Math.PI / 2, 7 * Math.PI / 4)
+            } else {
+                ctx.arc(w - r, h - r, r, Math.PI / 4, Math.PI / 2)
+                ctx.arc(r, h - r, r, Math.PI / 2, 3 * Math.PI / 4)
+            }
+            ctx.lineCap = "round"
+            ctx.strokeStyle = Theme.alpha(Theme.highlight, 0.30)
+            ctx.lineWidth = 5
+            ctx.stroke()
+            ctx.strokeStyle = Theme.highlight
+            ctx.lineWidth = 2
+            ctx.stroke()
+        }
+    }
     // The hosting window's devicePixelRatio; geometry is snapped to whole pixels.
     property real dpr: 1
     implicitHeight: Theme.px(Theme.barHeight, dpr)
