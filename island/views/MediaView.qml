@@ -2,8 +2,8 @@ import QtQuick
 import Quickshell
 import "../.."
 
-// Base state while media plays (or is briefly paused): album art and "title — artist"
-// (scrolling like a marquee when it doesn't fit). Track progress is the border ring
+// Base state while media plays (or is briefly paused): album art, the title (scrolling
+// like a marquee when it doesn't fit) and "elapsed / length". Track progress is the border ring
 // of the pill hosting it (bar/MediaChip.qml). `collapse` morphs the layout into the
 // chip's: 0 = island, 1 = the art alone, filling a square pill edge to edge.
 Item {
@@ -48,14 +48,14 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: art.right
         anchors.leftMargin: 10
-        anchors.right: parent.right
-        anchors.rightMargin: 18
+        anchors.right: time.visible ? time.left : parent.right
+        anchors.rightMargin: time.visible ? 12 : 18
         height: parent.height
         clip: true
         opacity: Math.max(0, 1 - view.collapse * 2.5)
         visible: opacity > 0
 
-        readonly property string shown: MediaService.artist ? MediaService.title + "  —  " + MediaService.artist : MediaService.title
+        readonly property string shown: MediaService.title
         readonly property real overflow: Math.max(0, label.implicitWidth - width)
         // Marquee: pause, scroll to the end, pause, restart (like the voice view).
         property real t: 0
@@ -78,12 +78,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             x: -box.scrollX
             wrapMode: Text.NoWrap
-            textFormat: Text.StyledText
-            text: {
-                const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-                const title = esc(MediaService.title)
-                return MediaService.artist ? title + "<font color='" + Theme.muted + "'>  —  " + esc(MediaService.artist) + "</font>" : title
-            }
+            textFormat: Text.PlainText
+            text: MediaService.title
             color: MediaService.playing ? Theme.text : Theme.muted
             font.family: Theme.fontFamily
             font.pixelSize: 18
@@ -125,5 +121,20 @@ Item {
                 }
             }
         }
+    }
+    // Elapsed / length, fixed width (tabular figures) so the title doesn't jitter.
+    Text {
+        id: time
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: parent.right
+        anchors.rightMargin: 18
+        visible: MediaService.length > 0 && opacity > 0
+        opacity: box.opacity
+        text: Theme.trackTime(MediaService.position) + " / " + Theme.trackTime(MediaService.length)
+        color: Theme.muted
+        font.family: Theme.fontFamily
+        font.features: Theme.tabularFigures
+        font.pixelSize: 15
+        font.weight: Font.DemiBold
     }
 }

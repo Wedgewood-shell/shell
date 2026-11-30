@@ -33,6 +33,58 @@ Singleton {
     property real menuLeft: 0
     property real menuRight: 0
     readonly property real islandWidth: islandWidths[launcherScreen] !== undefined ? islandWidths[launcherScreen] : 300
+    // Where the menu grows from, when not the island: {offset, width} relative to the
+    // output's centre (the collapsed media chip), and whether it opened on hover (it
+    // then leaves the keyboard alone and closes when the pointer leaves it).
+    property var launcherOrigin: null
+    property bool launcherHover: false
+    // The collapsed media chip, per screen ({offset, width}), while it is shown.
+    property var mediaChips: ({})
+    function setMediaChip(name, geom) {
+        mediaChips = Object.assign({}, mediaChips, {
+                                       [name]: geom
+                                   })
+    }
+    // The expanded media player: from the media chip if it is shown, else the island.
+    function openMedia(screen, hover) {
+        if (!MediaService.player)
+            return
+        if (launcherOpen && launcherMode === "media") {
+            if (hover)
+                return
+            if (launcherHover) {       // pressed while hover-opened: take the keyboard
+                launcherHover = false
+                return
+            }
+            launcherOpen = false
+            return
+        }
+        if (launcherOpen)
+            launcherOpen = false
+        dismissHud()
+        launcherScreen = screen
+        launcherOrigin = IslandController.mediaChip && mediaChips[screen] ? mediaChips[screen] : null
+        launcherHover = hover
+        launcherMode = "media"
+        resetStages()
+        launcherOpen = true
+    }
+    function toggleMedia() {
+        focusedForMedia.running = true
+    }
+    Process {
+        id: focusedForMedia
+        command: ["niri", "msg", "--json", "focused-output"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let name = root.launcherScreen
+                try {
+                    name = JSON.parse(text).name
+                } catch (e) {}
+                root.openMedia(name, false)
+            }
+        }
+    }
     property string launcherMode: "apps"      // a MenuWindow.pages key: "apps" | "hyprbeam" | "windows" | …
     property string pendingMode: "apps"
     Process {
@@ -43,6 +95,8 @@ Singleton {
                 try {
                     root.launcherScreen = JSON.parse(text).name
                 } catch (e) {}
+                root.launcherOrigin = null
+                root.launcherHover = false
                 root.launcherMode = root.pendingMode
                 root.resetStages()
                 if (root.pendingMode === "windows")
@@ -61,6 +115,8 @@ Singleton {
         if (mode === "hyprbeam")
             HyprbeamService.warm()   // spawns the bridge while niri reports the output
         if (launcherOpen) {            // switch mode in place
+            launcherOrigin = null
+            launcherHover = false
             launcherMode = mode
             resetStages()
             if (mode === "windows")

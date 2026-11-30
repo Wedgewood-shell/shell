@@ -51,8 +51,13 @@ loses to a higher base collapses into a chip (blinker + elapsed time,
 `bar/RecordingChip.qml`) right of the island; a collapsed media chip sits left of it. Any base other than the clock moves the
 date/time into the bar's right module. Media (`MediaService`, MPRIS): the playing
 player, else the last one that played; active while playing and for 30 s after
-it pauses. Its view (`island/views/MediaView.qml`, 420 px) shows album art and
-"title — artist" (a marquee when long); the track's progress is the pill's border,
+it pauses. Its view (`island/views/MediaView.qml`, 420 px) shows album art, the title (a
+marquee when long) and "elapsed / length". Hovering it (or the collapsed chip), or
+Copilot+M (`launcher media`), expands it in place into a player
+(`menus/MediaMenu.qml`: art, title and artist, a decorative equalizer, a seekable
+progress bar, previous / play-pause / next). From the chip it grows leftwards out of
+the chip. Opened on hover it leaves the keyboard alone and closes once the pointer
+leaves it; with Copilot+M it takes the keyboard (Space, Left/Right, Escape); the track's progress is the pill's border,
 filling clockwise from the top (`components/PerimeterProgress.qml`, shared with the
 page-load ring), dimmed while paused. In the bar the media is drawn by
 `bar/MediaChip.qml`, a pill lying exactly over the island (whose own media view is

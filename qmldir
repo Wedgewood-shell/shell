@@ -77,3 +77,4 @@ Spinner components/Spinner.qml
 RecBlink components/RecBlink.qml
 RecordingView island/views/RecordingView.qml
 RecordingChip bar/RecordingChip.qml
+MediaMenu menus/MediaMenu.qml

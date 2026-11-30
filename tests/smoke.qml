@@ -167,6 +167,9 @@ ShellRoot {
         menu.page.query = "goo translate"
         check(menu.page.completion === "", "no completion with spaces (a search)")
         HeliumService.suggestions = []
+        select("media")
+        check(menu.page.inPlace && !menu.page.showHeader && menu.page.contentWidth === Theme.islandMediaWidth, "media player opens in place at the media island's width")
+        check(Theme.trackTime(10) === "0:10" && Theme.trackTime(205) === "3:25" && Theme.trackTime(3725) === "1:02:05", "track time format")
         select("power")
         check(menu.page.results.length === 3, "power profiles")
         select("wifi")

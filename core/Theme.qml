@@ -21,6 +21,12 @@ Singleton {
         return s >= 3600 ? Math.floor(s / 3600) + ":" + p(Math.floor(s / 60) % 60) + ":" + p(s % 60) : p(Math.floor(s / 60)) + ":" + p(s % 60)
     }
 
+    // Track time as m:ss (h:mm:ss from an hour), like music players.
+    function trackTime(secs) {
+        const s = Math.max(0, Math.floor(secs)), p = n => (n < 10 ? "0" : "") + n
+        return s >= 3600 ? Math.floor(s / 3600) + ":" + p(Math.floor(s / 60) % 60) + ":" + p(s % 60) : Math.floor(s / 60) + ":" + p(s % 60)
+    }
+
     // ---- Kitty palette snapshot ----
     // Copied from ~/.config/kitty/{colors,kitty}.conf; regenerate with
     // `python3 scripts/sync-kitty-theme.py` after changing the Kitty colours.
@@ -121,16 +127,6 @@ Singleton {
     }
     // Smallest whole logical surface size >= v that is also whole in device pixels.
     // Otherwise the compositor rescales the buffer (62.5px tall) and blurs it all.
-    // Same, but even in device pixels, for a surface centred on the output: its centre
-    // (where the menu pill is centred) is then on a whole device pixel too.
-    function surfaceSizeEven(v, dpr) {
-        for (let s = Math.ceil(v - 1e-6); s < Math.ceil(v) + 32; s++) {
-            const d = s * dpr
-            if (Math.abs(d - Math.round(d)) < 1e-6 && Math.round(d) % 2 === 0)
-                return s
-        }
-        return surfaceSize(v, dpr)
-    }
     function surfaceSize(v, dpr) {
         for (let s = Math.ceil(v - 1e-6); s < Math.ceil(v) + 16; s++)
             if (Math.abs(s * dpr - Math.round(s * dpr)) < 1e-6)

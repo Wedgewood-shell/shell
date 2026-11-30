@@ -98,6 +98,10 @@ Scope {
         function toggle(): void {
             OverlayController.openLauncher("apps")
         }
+        // Copilot+M: the expanded media player (again: close it).
+        function media(): void {
+            OverlayController.toggleMedia()
+        }
         function hyprbeam(): void {
             OverlayController.openLauncher("hyprbeam")
         }

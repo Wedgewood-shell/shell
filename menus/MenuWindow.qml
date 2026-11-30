@@ -18,7 +18,8 @@ PanelWindow {
             power: powerPage,
             session: sessionPage,
             address: addressPage,
-            hyprbeam: hyprbeamPage
+            hyprbeam: hyprbeamPage,
+            media: mediaPage
         })
     readonly property var page: menuLoader.item
     // The page actually shown. Switching menus while open fades the old page out, swaps it,
@@ -57,11 +58,21 @@ PanelWindow {
             easing.type: Easing.OutQuad
         }
     }
-    readonly property real closedWidth: OverlayController.islandWidths[screen ? screen.name : OverlayController.launcherScreen] ?? 300
+    // Grows out of something other than the island (the collapsed media chip): it then
+    // keeps that shape's right edge, growing leftwards, away from the island.
+    readonly property var origin: OverlayController.launcherOrigin
+    readonly property real closedWidth: origin ? origin.width : OverlayController.islandWidths[screen ? screen.name : OverlayController.launcherScreen] ?? 300
     // Where the bar's island sits (off centre while chips are beside it). The closed
     // pill lies exactly over it and moves to the centre with the same progress as
     // its width, so the morph stays one shape.
-    readonly property real closedOffset: OverlayController.islandOffsets[screen ? screen.name : OverlayController.launcherScreen] ?? 0
+    readonly property real closedOffset: origin ? origin.offset : OverlayController.islandOffsets[screen ? screen.name : OverlayController.launcherScreen] ?? 0
+    readonly property real pillOffset: {
+        if (origin) {
+            const right = origin.offset + origin.width * pillScale.xScale / 2
+            return Math.round((right - pill.width * pillScale.xScale / 2) * devicePixelRatio) / devicePixelRatio
+        }
+        return inPlace ? closedOffset : closedOffset * (1 - morphT)
+    }
     // How far the pill is from closed (0) to open (1): its morph progress, read off
     // whichever dimension changes more (either can be nearly equal).
     readonly property real morphT: {
@@ -74,11 +85,12 @@ PanelWindow {
     visible: open || handoff.retained
     onVisibleChanged: OverlayController.launcherMapped = visible
     color: "transparent"
+    // As wide as the output, so the pill can sit anywhere along the bar (off centre
+    // with chips, or grown from a chip), centred on the output's (whole-pixel) centre.
     anchors.top: true
+    anchors.left: true
+    anchors.right: true
     // Whole device pixels too, or niri rescales (and blurs) the buffer.
-    // Wide enough for the closed pill off centre (see closedOffset).
-    // Even in device pixels: it is centred on the output, and the pill on it.
-    implicitWidth: Theme.surfaceSizeEven(900, devicePixelRatio)
     implicitHeight: Theme.surfaceSize(Theme.topMargin + Math.max(640, layoutHeight + 64 + detailSpace), devicePixelRatio)
     // On a compact bar (see Bar.qml) the closed pill matches the shrunken island, and
     // grows to full size and position as the menu opens.
@@ -108,7 +120,8 @@ PanelWindow {
     // the window maps), so a click on another window or a niri focus action
     // takes it away, and the editor then closes (see addressHadKeyboard).
     // The other menus keep it until they close.
-    WlrLayershell.keyboardFocus: !open ? WlrKeyboardFocus.None : OverlayController.launcherMode === "address" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
+    // Opened on hover (the media player), the keyboard stays where it was.
+    WlrLayershell.keyboardFocus: !open || OverlayController.launcherHover ? WlrKeyboardFocus.None : OverlayController.launcherMode === "address" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
     readonly property bool keyboardActive: pill.Window.active
     property bool addressHadKeyboard: false
     onKeyboardActiveChanged: {
@@ -177,6 +190,7 @@ PanelWindow {
     onPageChanged: if (open)
         prepare()
     onOpenChanged: {
+        hoverSeen = false
         addressHadKeyboard = open && keyboardActive
         if (open)
             prepare()
@@ -226,7 +240,7 @@ PanelWindow {
     Rectangle {
         id: pill
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.horizontalCenterOffset: win.inPlace ? win.closedOffset : win.closedOffset * (1 - win.morphT)
+        anchors.horizontalCenterOffset: win.pillOffset
         anchors.alignWhenCentered: false   // see Bar.qml; the width is pixel-snapped
         // Closed on a compact bar it matches the bar's island exactly (see Bar.qml).
         y: Theme.topMargin + (Theme.compactTopFor(geometry.collapsedHeight, win.devicePixelRatio) - Theme.topMargin) * win.closedC
@@ -245,7 +259,25 @@ PanelWindow {
         height: geometry.height
         opacity: 1
         Frame {}
+        // Closes a hover-opened menu shortly after the pointer leaves it (allowing a
+        // moment for the pointer to enter the newly mapped surface).
+        HoverHandler {
+            id: pillHover
+            onHoveredChanged: if (hovered)
+                win.hoverSeen = true
+        }
+        // Grown from the media chip: its album art stands in for the island.
+        AlbumArt {
+            visible: win.origin !== null
+            anchors.right: parent.right
+            width: geometry.collapsedHeight
+            height: geometry.collapsedHeight
+            radius: Theme.closedRadius
+            source: MediaService.artUrl
+            opacity: handoff.islandOpacity
+        }
         Island {
+            visible: win.origin === null
             showProgress: false
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
@@ -402,6 +434,16 @@ PanelWindow {
         anchors.topMargin: win.detailGap
         active: win.page !== null && win.page.detail !== null
         sourceComponent: win.page ? win.page.detail : null
+    }
+    property bool hoverSeen: false
+    Timer {
+        interval: win.hoverSeen ? 450 : 2500
+        running: win.open && OverlayController.launcherHover && !pillHover.hovered
+        onTriggered: OverlayController.launcherOpen = false
+    }
+    Component {
+        id: mediaPage
+        MediaMenu {}
     }
     Component {
         id: addressPage
