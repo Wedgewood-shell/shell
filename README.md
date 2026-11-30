@@ -190,7 +190,10 @@ horizontal action tiles.
 2. Set `title`, `glyph`, and optionally `tiles`, `contentWidth`, `contentHeight`,
    `inputReadOnly`, `password`, `showHeader`, or `inPlace` (opens over the island
    without moving, rescaling or restyling it, and only grows downwards; the address
-   editor uses it). Set `detail` (a Component) and
+   editor uses it). Set `completion` for inline autocompletion after the typed text
+   (Tab/Right/End accept, Backspace/Delete/Escape remove it) and override
+   `previewFor(index)` to show the highlighted result's text in the input (the query
+   stays what was typed; Escape returns to it). The address editor does both. Set `detail` (a Component) and
    `detailHeight` for a separate surface shown below the pill, like the capture
    menu's live preview.
 3. Override `filter(query)` and `activate(item)`. Override `handleKey(key)` for

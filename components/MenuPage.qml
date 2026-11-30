@@ -33,6 +33,16 @@ Item {
     readonly property real tilesWidth: results.length * 104 + Math.max(0, results.length - 1) * 12
     property real contentWidth: tiles ? Math.max(340, tilesWidth + 44) : 620
     property real contentHeight: tiles ? 172 : 56 + Math.min(results.length, maxRows) * 46 + (results.length ? 6 : 0)
+    // Inline autocompletion: text the input shows selected after what was typed (the
+    // query), as browser address bars do. Tab, Right or End accepts it; Backspace,
+    // Delete or Escape removes it (dismissCompletion).
+    property string completion: ""
+    function dismissCompletion() {
+    }
+    // Text the input shows while result `index` is highlighted ("" = what was typed).
+    function previewFor(index) {
+        return ""
+    }
     signal clearQuery
     // Replaces the field's text (e.g. restoring a query after a submenu).
     signal setQuery(string text)

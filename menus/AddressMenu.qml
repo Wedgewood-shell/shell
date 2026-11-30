@@ -33,8 +33,46 @@ MenuPage {
                     name: s.contents || s.url,
                     sub: s.description || "",
                     glyph: page.glyphs[s.type] || Theme.cp(0xF059F),
-                    fill: s.fill || s.url || s.contents
+                    fill: s.fill || s.url || s.contents,
+                    type: s.type || "",
+                    url: s.url || "",
+                    isDefault: !!s.default
                 }))
+    }
+
+    // Inline autocompletion, as in the browser: the top suggestion, when it is an
+    // address that can be the default and starts with what was typed. Enter goes to it
+    // (it is the selected row). Off after deleting, until something is typed again.
+    readonly property var addressTypes: ["history-url", "url-what-you-typed", "bookmark-title", "history-title", "navsuggest"]
+    property bool inlineOff: false
+    property int typedLength: 0
+    onQueryChanged: {
+        if (query.length !== typedLength)
+            inlineOff = query.length < typedLength
+        typedLength = query.length
+    }
+    function dismissCompletion() {
+        inlineOff = true
+    }
+    // Below the top row, the input shows the highlighted suggestion. The top row is
+    // what was typed (plus its inline completion).
+    function previewFor(index) {
+        const m = results[index]
+        return index > 0 && m && m.type !== "search-other-engine" ? m.name : ""
+    }
+    completion: {
+        const q = query
+        if (inlineOff || !results.length || currentIndex !== 0 || !q.trim() || /\s/.test(q))
+            return ""
+        const m = results[0]
+        if (!m.isDefault || !addressTypes.includes(m.type))
+            return ""
+        const lower = q.toLowerCase()
+        const bare = m.url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "")
+        for (const c of [m.name, bare, bare.replace(/^www\./i, ""), m.url])
+            if (c && c.length > q.length && c.toLowerCase().startsWith(lower))
+                return c.slice(q.length)
+        return ""
     }
     function refresh() {
         const fresh = query !== lastQuery

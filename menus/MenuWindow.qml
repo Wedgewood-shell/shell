@@ -187,8 +187,25 @@ PanelWindow {
                 win.prepare()
         }
     }
+    // What was typed: the page's query. The field can instead show the highlighted
+    // result's text (MenuPage.previewFor, as browser address bars do), which is not a
+    // query; moving back to a row without one restores the typed text.
+    property string typed: ""
+    property bool previewing: false
+    function showText(t) {
+        previewing = true
+        field.text = t
+        previewing = false
+    }
     Connections {
         target: win.page
+        function onCurrentIndexChanged() {
+            const t = win.page.previewFor(win.page.currentIndex)
+            if (t !== "")
+                win.showText(t)
+            else if (field.text !== win.typed)
+                win.showText(win.typed)
+        }
         function onClearQuery() {
             field.text = ""
             field.forceActiveFocus()
@@ -266,7 +283,7 @@ PanelWindow {
                 sourceComponent: win.pages[win.shownMode] || appsPage
                 opacity: win.switchFade
                 onLoaded: {
-                    item.query = Qt.binding(() => field.text)
+                    item.query = Qt.binding(() => win.typed)
                     if (win.open)
                         win.prepare()
                 }
@@ -312,9 +329,29 @@ PanelWindow {
                         font.family: Theme.fontFamily
                         font.pixelSize: win.inPlace ? 18 : 15
                     }
+                    // Inline autocompletion (MenuPage.completion), drawn as selected text
+                    // after the cursor; the field itself holds only what was typed.
+                    readonly property bool completing: win.page !== null && win.page.completion !== "" && field.text === win.typed && field.activeFocus && field.selectedText === "" && field.cursorPosition === field.length
+                    Rectangle {
+                        visible: parent.completing
+                        x: field.cursorRectangle.x
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.max(0, Math.min(completionText.implicitWidth, parent.width - x))
+                        height: completionText.implicitHeight
+                        color: field.selectionColor
+                        clip: true
+                        Text {
+                            id: completionText
+                            text: win.page ? win.page.completion : ""
+                            font: field.font
+                            color: field.selectedTextColor
+                        }
+                    }
                     SearchField {
                         id: field
                         anchors.fill: parent
+                        onTextChanged: if (!win.previewing)
+                            win.typed = text
                         font.pixelSize: win.inPlace ? 18 : 15
                         font.weight: win.inPlace ? Font.DemiBold : Font.Normal
                         readOnly: (win.page && win.page.inputReadOnly)
@@ -322,11 +359,25 @@ PanelWindow {
                         Keys.onPressed: event => {
                             if (!win.page)
                                 return
+                            if (parent.completing) {
+                                if ([Qt.Key_Tab, Qt.Key_Right, Qt.Key_End].includes(event.key) && !(event.modifiers & (Qt.ShiftModifier | Qt.ControlModifier))) {
+                                    field.text += win.page.completion
+                                    event.accepted = true
+                                    return
+                                }
+                                if ([Qt.Key_Backspace, Qt.Key_Delete, Qt.Key_Escape].includes(event.key)) {
+                                    win.page.dismissCompletion()
+                                    event.accepted = true
+                                    return
+                                }
+                            }
                             if ((win.page.handleEvent && win.page.handleEvent(event)) || win.page.handleKey(event.key)) {
                                 event.accepted = true
                                 return
                             }
-                            if (event.key === Qt.Key_Escape)
+                            if (event.key === Qt.Key_Escape && field.text !== win.typed)
+                                win.page.currentIndex = 0    // back to what was typed
+                            else if (event.key === Qt.Key_Escape)
                                 OverlayController.launcherOpen = false
                             else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
                                 win.page.submit()

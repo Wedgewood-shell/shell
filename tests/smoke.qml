@@ -148,6 +148,25 @@ ShellRoot {
         menu.page.activate(menu.page.results.find(i => i.act === "extend"))
         check(DisplayService.displayStage === "extend", "display submenu")
         check(menu.page.handleKey(Qt.Key_Escape) && DisplayService.displayStage === "main", "display back")
+        select("address")
+        HeliumService.suggestions = [
+            { contents: "google.com", default: true, description: "Google", fill: "https://google.com", type: "history-url", url: "https://google.com/" },
+            { contents: "google translate", default: false, fill: "google translate", type: "search-suggest", url: "" }
+        ]
+        menu.page.query = "goo"
+        check(menu.page.completion === "gle.com", "address inline completion (got '" + menu.page.completion + "')")
+        menu.page.query = "GOOG"
+        check(menu.page.completion === "le.com", "completion keeps typed case and follows typing")
+        menu.page.query = "GOO"
+        check(menu.page.completion === "", "no completion after deleting")
+        menu.page.query = "GOOg"
+        check(menu.page.completion === "le.com", "completion returns when typing again")
+        check(menu.page.previewFor(0) === "" && menu.page.previewFor(1) === "google translate", "lower rows preview their text")
+        menu.page.currentIndex = 1
+        check(menu.page.completion === "", "no completion while another row is highlighted")
+        menu.page.query = "goo translate"
+        check(menu.page.completion === "", "no completion with spaces (a search)")
+        HeliumService.suggestions = []
         select("power")
         check(menu.page.results.length === 3, "power profiles")
         select("wifi")
