@@ -50,7 +50,9 @@ PanelWindow {
     // Snapped to whole pixels so the pill's 1px border stays crisp.
     readonly property real pillH: Theme.px(Theme.barHeight, devicePixelRatio)
     readonly property real islandW: OverlayController.islandWidths[outputName] ?? Theme.islandBaseWidth
-    readonly property real room: Math.max(0, modelData.width / 2 - islandW / 2 - 24 - 16)
+    // Up to the island's left edge (it moves left while chips sit beside it).
+    readonly property real islandOffset: OverlayController.islandOffsets[outputName] ?? 0
+    readonly property real room: Math.max(0, modelData.width / 2 - islandW / 2 + islandOffset - 24 - 16)
     readonly property real idleMax: Math.min(Theme.windowTitleMaxWidth, room)
     readonly property real panelW: Math.min(640, room)
     readonly property int motion: 360

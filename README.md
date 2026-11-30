@@ -104,7 +104,8 @@ coalesced target updates and support for reversal and live menu resizing.
   the order events arrive in; when one ends, whatever is pending under it shows.
   The latest alert replaces the previous one and restarts the 2.2-second timeout.
 - `OverlayController` owns menu mode, output selection, open/closing state,
-  per-output island widths, and requests that an existing workspace HUD dismiss.
+  per-output island widths and offsets (the menu morphs from the island where it
+  sits, off centre while chips are beside it), and requests that an existing workspace HUD dismiss.
 - `WorkspaceController` combines bursts of Niri changes into one HUD request,
   prioritizing a window move over a column shift over a workspace switch over a
   focus change within a workspace.

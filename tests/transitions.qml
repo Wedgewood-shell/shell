@@ -43,6 +43,9 @@ ShellRoot {
                 const vertical = (test.closingHeight - pill.height) / (test.closingHeight - Theme.px(Theme.barHeight, menu.devicePixelRatio))
                 test.check(horizontal > 0 && horizontal < 1 && vertical > 0 && vertical < 1, "width and height are both shrinking before collapse ends")
                 test.check(Math.abs(horizontal - vertical) < 0.0001, "width and height share the same collapse progress")
+                // Off centre (chips beside the island), the position follows the same progress.
+                const offset = pill.x + pill.width / 2 - menu.contentItem.width / 2
+                test.check(Math.abs(offset - (-60) * vertical) < 0.01, "position shares the collapse progress (offset " + offset + ")")
             } catch (error) {
                 console.error(error)
                 Qt.quit()
@@ -98,6 +101,7 @@ ShellRoot {
                     }
                     OverlayController.launcherScreen = test.outputName
                     OverlayController.setIslandWidth(test.outputName, 400)
+                    OverlayController.setIslandOffset(test.outputName, -60)
                     OverlayController.launcherMode = "apps"
                     OverlayController.launcherOpen = true
                     const serial = WorkspaceController.hudSerial
@@ -122,6 +126,8 @@ ShellRoot {
                 case 2:
                     test.check(menu.visible, "collapsed menu stays mapped while base returns")
                     test.check(menu.closedWidth === 400, "menu returns to the measured bar width")
+                    const pill = test.menuPill()
+                    test.check(Math.abs(pill.x + pill.width / 2 - menu.contentItem.width / 2 + 60) < 0.01, "menu returns to the island's off-centre position")
                     test.check(!OverlayController.launcherBusy, "base is released after menu morph")
                     OverlayController.launcherOpen = true
                     later(120)

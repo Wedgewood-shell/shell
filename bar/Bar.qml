@@ -129,7 +129,11 @@ PanelWindow {
             anchors.alignWhenCentered: false
             // The island and its chips are centred together: the island moves left by
             // half of what the chips take, snapped to whole device pixels.
-            anchors.horizontalCenterOffset: -Math.round((recChip.slot + mediaChip.slot) / 2 * island.dpr) / island.dpr
+            readonly property real centerOffset: -Math.round((recChip.slot + mediaChip.slot) / 2 * island.dpr) / island.dpr
+            anchors.horizontalCenterOffset: centerOffset
+            // The menu grows from (and collapses back to) the island where it is.
+            onCenterOffsetChanged: OverlayController.setIslandOffset(bar.modelData.name, centerOffset)
+            Component.onCompleted: OverlayController.setIslandOffset(bar.modelData.name, centerOffset)
             width: island.width
             height: island.height
             // Top-aligned (not centred) so every edge stays on a whole device pixel,

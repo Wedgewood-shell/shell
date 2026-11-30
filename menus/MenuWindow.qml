@@ -58,13 +58,26 @@ PanelWindow {
         }
     }
     readonly property real closedWidth: OverlayController.islandWidths[screen ? screen.name : OverlayController.launcherScreen] ?? 300
+    // Where the bar's island sits (off centre while chips are beside it). The closed
+    // pill lies exactly over it and moves to the centre with the same progress as
+    // its width, so the morph stays one shape.
+    readonly property real closedOffset: OverlayController.islandOffsets[screen ? screen.name : OverlayController.launcherScreen] ?? 0
+    // How far the pill is from closed (0) to open (1): its morph progress, read off
+    // whichever dimension changes more (either can be nearly equal).
+    readonly property real morphT: {
+        const dw = geometry.expandedWidth - geometry.collapsedWidth
+        const dh = geometry.expandedHeight - geometry.collapsedHeight
+        const t = Math.abs(dw) >= Math.abs(dh) ? (Math.abs(dw) < 0.5 ? openness : (geometry.width - geometry.collapsedWidth) / dw) : (geometry.height - geometry.collapsedHeight) / dh
+        return Math.max(0, Math.min(1, t))
+    }
     screen: Quickshell.screens.find(s => s.name === OverlayController.launcherScreen) ?? Quickshell.screens[0]
     visible: open || handoff.retained
     onVisibleChanged: OverlayController.launcherMapped = visible
     color: "transparent"
     anchors.top: true
     // Whole device pixels too, or niri rescales (and blurs) the buffer.
-    implicitWidth: Theme.surfaceSize(720, devicePixelRatio)
+    // Wide enough for the closed pill off centre (see closedOffset).
+    implicitWidth: Theme.surfaceSize(900, devicePixelRatio)
     implicitHeight: Theme.surfaceSize(Theme.topMargin + Math.max(640, layoutHeight + 64 + detailSpace), devicePixelRatio)
     // On a compact bar (see Bar.qml) the closed pill matches the shrunken island, and
     // grows to full size and position as the menu opens.
@@ -186,6 +199,7 @@ PanelWindow {
     Rectangle {
         id: pill
         anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: win.closedOffset * (1 - win.morphT)
         anchors.alignWhenCentered: false   // see Bar.qml; the width is pixel-snapped
         // Closed on a compact bar it matches the bar's island exactly (see Bar.qml).
         y: Theme.topMargin + (Theme.compactTopFor(geometry.collapsedHeight, win.devicePixelRatio) - Theme.topMargin) * win.closedC

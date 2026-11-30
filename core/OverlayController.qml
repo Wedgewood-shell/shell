@@ -17,6 +17,16 @@ Singleton {
                                          [name]: w
                                      })
     }
+    // Horizontal offset of the island's centre from the output's centre (the island and
+    // its chips are centred as a group, see Bar.qml), per screen.
+    property var islandOffsets: ({})
+    function setIslandOffset(name, x) {
+        if (islandOffsets[name] === x)
+            return
+        islandOffsets = Object.assign({}, islandOffsets, {
+                                          [name]: x
+                                      })
+    }
     readonly property real islandWidth: islandWidths[launcherScreen] !== undefined ? islandWidths[launcherScreen] : 300
     property string launcherMode: "apps"      // a MenuWindow.pages key: "apps" | "hyprbeam" | "windows" | …
     property string pendingMode: "apps"
