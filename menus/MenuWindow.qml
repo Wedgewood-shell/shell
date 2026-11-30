@@ -257,7 +257,26 @@ PanelWindow {
             onHoveredChanged: if (hovered)
                 win.hoverSeen = true
         }
+        // See MenuPage.overlay. Above the island copy and the page, below the Frame.
+        Item {
+            id: pageOverlay
+            anchors.fill: parent
+            z: 2
+            readonly property real islandHeight: geometry.collapsedHeight
+        }
+        // The media player keeps the island's track progress around its border, traced
+        // around the growing shape.
+        PerimeterProgress {
+            anchors.fill: parent
+            z: 101    // on the border, above the Frame
+            visible: win.shownMode === "media" && MediaService.player !== null
+            radius: geometry.radius
+            value: MediaService.progress
+            color: MediaService.playing ? Theme.highlight : Theme.alpha(Theme.highlight, 0.4)
+        }
         Island {
+            // The media player grows the island's album art itself (MediaMenu).
+            mediaArt: win.shownMode !== "media"
             showProgress: false
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
@@ -296,6 +315,8 @@ PanelWindow {
                 sourceComponent: win.pages[win.shownMode] || appsPage
                 opacity: win.switchFade
                 onLoaded: {
+                    item.overlay = pageOverlay
+                    item.morph = Qt.binding(() => win.morphT)
                     item.query = Qt.binding(() => win.typed)
                     if (win.open)
                         win.prepare()

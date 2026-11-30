@@ -10,6 +10,7 @@ Item {
     id: view
     property bool active: IslandController.islandMode === "media"
     property real collapse: 0
+    property bool artVisible: true
     implicitWidth: Theme.islandMediaWidth - 36
     implicitHeight: 42
     opacity: active ? 1 : 0
@@ -35,7 +36,7 @@ Item {
         height: size
         radius: 6 + (Theme.closedRadius - 6) * view.collapse
         source: MediaService.artSource
-        opacity: MediaService.playing ? 1 : 0.6
+        opacity: artVisible ? (MediaService.playing ? 1 : 0.6) : 0
         Behavior on opacity {
             NumberAnimation {
                 duration: Theme.fadeDuration

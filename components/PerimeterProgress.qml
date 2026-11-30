@@ -12,6 +12,7 @@ Canvas {
 
     onValueChanged: requestPaint()
     onColorChanged: requestPaint()
+    onRadiusChanged: requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
     onVisibleChanged: requestPaint()

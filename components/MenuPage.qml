@@ -43,6 +43,11 @@ Item {
     function previewFor(index) {
         return ""
     }
+    // Set by the menu window: a layer over the whole pill that is not faded with the
+    // page (for an element that morphs out of the island, like the media player's art),
+    // and the pill's morph progress (0 = the island's shape, 1 = open).
+    property Item overlay: null
+    property real morph: 1
     signal clearQuery
     // Replaces the field's text (e.g. restoring a query after a submenu).
     signal setQuery(string text)

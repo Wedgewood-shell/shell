@@ -40,13 +40,27 @@ MenuPage {
             player.togglePlaying()
     }
 
-    AlbumArt {
+    // Anchor for the layout; the art itself is drawn on the overlay, growing out of
+    // the island's album art (MediaView: 26 px at x 9, centred) as the pill opens.
+    Item {
         id: art
         x: 18
         y: 18
         width: 76
         height: 76
-        radius: Theme.closedRadius
+    }
+    AlbumArt {
+        readonly property real t: page.overlay ? page.morph : 1
+        readonly property real island: 26
+        readonly property real islandH: page.overlay ? page.overlay.islandHeight : Theme.barHeight
+        parent: page.overlay ? page.overlay : page
+        // The page is centred in the pill; the island's view fills it.
+        readonly property real dx: page.overlay ? (parent.width - page.width) / 2 : 0
+        x: 9 + (art.x + dx - 9) * t
+        y: (islandH - island) / 2 + (art.y - (islandH - island) / 2) * t
+        width: island + (art.width - island) * t
+        height: width
+        radius: 6 + (Theme.closedRadius - 6) * t
         source: MediaService.artSource
         opacity: page.playing ? 1 : 0.6
         Behavior on opacity {
