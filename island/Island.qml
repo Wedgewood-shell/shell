@@ -111,6 +111,10 @@ Pill {
         id: voice
         anchors.fill: parent
     }
+    RecordingView {
+        id: recording
+        anchors.fill: parent
+    }
     GamepadView {
         id: gamepad
         anchors.fill: parent

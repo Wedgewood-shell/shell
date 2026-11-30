@@ -16,6 +16,8 @@ Item {
     // The island's current (animating) width, so the pill follows it exactly.
     property real islandWidth: Theme.islandMediaWidth
     // 0 = over the island, 1 = collapsed beside it.
+    // Extra offset when collapsed: the recording chip sits between island and this chip.
+    property real beside: 0
     property real collapse: IslandController.mediaChip ? 1 : 0
     Behavior on collapse {
         NumberAnimation {
@@ -28,7 +30,7 @@ Item {
     readonly property bool shown: MediaService.active && (IslandController.mediaChip || IslandController.islandMode === "media")
 
     readonly property real chipSize: Theme.px(Theme.barHeight, dpr)
-    x: (islandWidth + Theme.chipGap) * collapse
+    x: (islandWidth + Theme.chipGap + beside) * collapse
     width: islandWidth + (chipSize - islandWidth) * collapse
     height: chipSize
     opacity: shown ? 1 : 0

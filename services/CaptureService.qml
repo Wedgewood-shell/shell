@@ -10,19 +10,31 @@ Singleton {
     property string captureKind: "screenshot" // "screenshot" | "video", toggled with Tab
     property int recSecs: -1                   // -1 = not recording
     readonly property bool recording: recSecs >= 0
+    // A recording is being set up: capture-run has passed region selection and
+    // not yet registered the recorder (see its `starting` marker file).
+    property bool setup: false
+    readonly property bool starting: setup && !recording
+    // Fast polling from firing a video capture until it shows up (or gives up).
+    property bool watching: false
 
     Process {
         id: recPoll
         command: ["sh", "-c",
-            "f=\"${XDG_RUNTIME_DIR:-/tmp}/capture-menu/recording.pid\"; if [ -f \"$f\" ] && kill -0 \"$(cat \"$f\")\" 2>/dev/null; then echo $(( $(date +%s) - $(stat -c %Y \"$f\") )); else echo -1; fi"]
+            "d=\"${XDG_RUNTIME_DIR:-/tmp}/capture-menu\"; f=\"$d/recording.pid\"; if [ -f \"$f\" ] && kill -0 \"$(cat \"$f\")\" 2>/dev/null; then r=$(( $(date +%s) - $(stat -c %Y \"$f\") )); else r=-1; fi; s=0; m=\"$d/starting\"; [ -f \"$m\" ] && [ $(( $(date +%s) - $(stat -c %Y \"$m\") )) -lt 20 ] && s=1; echo \"$r $s\""]
         stdout: StdioCollector {
-            onStreamFinished: root.recSecs = parseInt(text.trim())
+            onStreamFinished: {
+                const p = text.trim().split(" ")
+                root.recSecs = parseInt(p[0])
+                root.setup = p[1] === "1"
+                if (root.recording)
+                    root.watching = false
+            }
         }
     }
     // Recordings start through runCapture (which polls soon via recFast), so
     // only the elapsed-time display needs fast polling.
     Timer {
-        interval: root.recording ? 1000 : 10000
+        interval: root.watching || root.setup ? 150 : root.recording ? 1000 : 10000
         running: true
         repeat: true
         triggeredOnStart: true
@@ -55,7 +67,11 @@ Singleton {
         if (!p)
             return
         Quickshell.execDetached(["sh", "-c", "exec \"$HOME/.local/bin/capture-run\" \"$1\" \"$2\" \"$3\"", "sh", p.kind, p.scope, p.target])
-        // optimistic: poll soon so the island picks up a new recording quickly
+        // poll quickly so the island picks up the new recording as it starts
+        if (p.kind === "video") {
+            watching = true
+            watchEnd.restart()
+        }
         recFast.restart()
     }
     Connections {
@@ -79,6 +95,11 @@ Singleton {
         id: giveUp
         interval: 2000
         onTriggered: root.fire()
+    }
+    Timer {
+        id: watchEnd
+        interval: 30000
+        onTriggered: root.watching = false
     }
     Timer {
         id: recFast

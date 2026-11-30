@@ -73,3 +73,7 @@ SwitcherList workspace/SwitcherList.qml
 singleton FreezeController core/FreezeController.qml
 singleton GamepadService services/GamepadService.qml
 FreezeOverlay core/FreezeOverlay.qml
+Spinner components/Spinner.qml
+RecBlink components/RecBlink.qml
+RecordingView island/views/RecordingView.qml
+RecordingChip bar/RecordingChip.qml

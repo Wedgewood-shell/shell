@@ -15,6 +15,12 @@ Singleton {
             "tnum": 1
         })
 
+    // Elapsed seconds as mm:ss (h:mm:ss from an hour).
+    function clockTime(secs) {
+        const s = Math.max(0, Math.floor(secs)), p = n => (n < 10 ? "0" : "") + n
+        return s >= 3600 ? Math.floor(s / 3600) + ":" + p(Math.floor(s / 60) % 60) + ":" + p(s % 60) : p(Math.floor(s / 60)) + ":" + p(s % 60)
+    }
+
     // ---- Kitty palette snapshot ----
     // Copied from ~/.config/kitty/{colors,kitty}.conf; regenerate with
     // `python3 scripts/sync-kitty-theme.py` after changing the Kitty colours.

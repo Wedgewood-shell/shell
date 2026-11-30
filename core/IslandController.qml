@@ -32,10 +32,23 @@ Singleton {
         onTriggered: root.heliumHold = false
     }
     readonly property bool heliumBase: HeliumService.active || (OverlayController.launcherOpen && OverlayController.launcherMode === "address") || (heliumHold && HeliumService.lastFocusedId !== 0)
-    // Priority: Helium > media (MPRIS) > clock. Media under Helium collapses into a
-    // chip beside the island (bar/MediaChip.qml).
-    readonly property string baseMode: heliumBase ? "helium" : MediaService.active ? "media" : "clock"
-    readonly property bool mediaChip: heliumBase && MediaService.active
+    // Priority: recording setup > Helium > fresh recording (first 5 s) > media (MPRIS)
+    // > recording > clock. A base that loses to a higher one is shown collapsed beside
+    // the island (bar/MediaChip.qml, bar/RecordingChip.qml).
+    readonly property bool recFresh: CaptureService.recording && CaptureService.recSecs < 5
+    readonly property string baseMode: {
+        if (CaptureService.starting)
+            return "recording"
+        if (heliumBase)
+            return "helium"
+        if (recFresh)
+            return "recording"
+        if (MediaService.active)
+            return "media"
+        return CaptureService.recording ? "recording" : "clock"
+    }
+    readonly property bool mediaChip: MediaService.active && baseMode !== "media"
+    readonly property bool recordingChip: CaptureService.recording && baseMode !== "recording"
     property string islandMode: baseMode
     // When the island shows something other than the clock as its base,
     // the date/time moves into the bar's right module.

@@ -43,8 +43,12 @@ The island's resting state is date and time, in a fixed 300-pixel pill
 Transient alerts return to the current base state. Recording status remains in
 the island.
 
-Base states, by priority (`IslandController.baseMode`): Helium's address bar
-(a Helium window focused) > media > clock. Any base other than the clock moves the
+Base states, by priority (`IslandController.baseMode`): recording setup
+("Initializing Recording", spinner; `capture-run` keeps a `starting` marker file
+while the recorder starts) > Helium's address bar (a Helium window focused) >
+a recording's first 5 s > media > the recording afterwards > clock. A recording that
+loses to a higher base collapses into a chip (blinker + elapsed time,
+`bar/RecordingChip.qml`) right of the island, with the media chip further right. Any base other than the clock moves the
 date/time into the bar's right module. Media (`MediaService`, MPRIS): the playing
 player, else the last one that played; active while playing and for 30 s after
 it pauses. Its view (`island/views/MediaView.qml`, 420 px) shows album art and

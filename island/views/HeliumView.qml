@@ -38,17 +38,6 @@ Item {
         color: view.secure ? Theme.highlight : Theme.muted
         font.pixelSize: 18
     }
-    Rectangle {
-        id: recDot
-        visible: CaptureService.recording
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.right: parent.right
-        anchors.rightMargin: 18
-        width: 9
-        height: 9
-        radius: 5
-        color: Theme.danger
-    }
     // Main domain in full colour; scheme, subdomains and path are dimmed.
     readonly property string dim: Theme.muted.toString()
     function esc(t) {
@@ -77,7 +66,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         anchors.left: lead.right
         anchors.leftMargin: 10
-        anchors.right: recDot.visible ? recDot.left : parent.right
+        anchors.right: parent.right
         anchors.rightMargin: 18
         height: parent.height
         clip: true

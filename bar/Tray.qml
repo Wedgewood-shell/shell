@@ -10,7 +10,7 @@ Row {
     property var window
     // Custom menus replace these standalone status applets.
     readonly property var hiddenIds: ["nm-applet", "blueman"]
-    spacing: 8
+    spacing: 21
 
     Repeater {
         model: SystemTray.items

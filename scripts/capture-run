@@ -10,6 +10,8 @@ screenshots="$HOME/Pictures/Screenshots"
 recordings="$HOME/Videos/Screen recordings"
 runtime="${XDG_RUNTIME_DIR:-/tmp}/capture-menu"
 pid_file="$runtime/recording.pid"
+# Present while a recording is being set up (read by the island's "Initializing" state).
+starting_file="$runtime/starting"
 mkdir -p "$screenshots" "$recordings" "$runtime"
 
 if [[ "${1:-}" == stop ]]; then
@@ -33,6 +35,7 @@ focused_id() {
 prev_focus=$(focused_id)
 freeze_file=''
 cleanup() {
+    rm -f "$starting_file"
     if [[ -n "$freeze_file" ]]; then
         quickshell ipc call freeze stop >/dev/null 2>&1
         rm -f "$freeze_file"
@@ -128,6 +131,7 @@ if [[ "$capture_kind" == screenshot ]]; then
 fi
 
 output="$recordings/Recording-$stamp.mp4"
+touch "$starting_file"
 if [[ "$scope" == screen ]]; then
     record_output=$(screen_name) || exit 1
 fi

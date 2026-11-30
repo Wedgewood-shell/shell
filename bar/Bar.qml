@@ -153,9 +153,15 @@ PanelWindow {
             }
             // Media: over the island as its media view, or detached and collapsed
             // into a chip beside it while the address bar has the island.
+            RecordingChip {
+                id: recChip
+                dpr: island.dpr
+                islandWidth: island.width
+            }
             MediaChip {
                 dpr: island.dpr
                 islandWidth: island.width
+                beside: recChip.slot
             }
         }
 
@@ -167,21 +173,16 @@ PanelWindow {
             transformOrigin: Item.Right
             spacing: 0
 
+            // System tray: 8 + 13 (status pill's left padding) = the 21px icon spacing.
             Item {
-                visible: trayWrap.visible
-                width: trayWrap.width + 8
+                visible: trayRow.implicitWidth > 0
+                width: 13 + trayRow.implicitWidth + 8
                 height: Theme.barHeight
-                Pill {
-                    id: trayWrap
-                    color: "transparent"
-                    border.width: 0
-                    visible: trayRow.implicitWidth > 0
-                    implicitWidth: trayRow.implicitWidth + 26
-                    Tray {
-                        id: trayRow
-                        anchors.centerIn: parent
-                        window: bar
-                    }
+                Tray {
+                    id: trayRow
+                    x: 13
+                    anchors.verticalCenter: parent.verticalCenter
+                    window: bar
                 }
             }
 
