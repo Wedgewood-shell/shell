@@ -30,6 +30,8 @@ Item {
     readonly property bool shown: MediaService.active && (IslandController.mediaChip || IslandController.islandMode === "media")
 
     readonly property real chipSize: Theme.px(Theme.barHeight, dpr)
+    // Width plus gap this chip takes beside the island (follows the collapse).
+    readonly property real slot: shown ? (chipSize + Theme.chipGap) * collapse : 0
     x: (islandWidth + Theme.chipGap + beside) * collapse
     width: islandWidth + (chipSize - islandWidth) * collapse
     height: chipSize

@@ -127,6 +127,9 @@ PanelWindow {
             // Centring rounds to whole logical pixels by default, which at a fractional
             // scale lands the edges on half device pixels; the width is snapped instead.
             anchors.alignWhenCentered: false
+            // The island and its chips are centred together: the island moves left by
+            // half of what the chips take, snapped to whole device pixels.
+            anchors.horizontalCenterOffset: -Math.round((recChip.slot + mediaChip.slot) / 2 * island.dpr) / island.dpr
             width: island.width
             height: island.height
             // Top-aligned (not centred) so every edge stays on a whole device pixel,
@@ -159,6 +162,7 @@ PanelWindow {
                 islandWidth: island.width
             }
             MediaChip {
+                id: mediaChip
                 dpr: island.dpr
                 islandWidth: island.width
                 beside: recChip.slot
