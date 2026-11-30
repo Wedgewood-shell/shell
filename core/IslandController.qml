@@ -41,7 +41,7 @@ Singleton {
     // The controller prompt outranks the base state (see the gamepad prompt below).
     readonly property string restMode: gamepadPrompt ? "gamepad" : baseMode
     function resting() {
-        return voiceActive ? "voice" : restMode
+        return voiceActive ? "voice" : (gamepadPrompt ? "gamepad" : baseMode)
     }
     onBaseModeChanged: if (!islandTimer.running) islandMode = resting()
     Timer {
