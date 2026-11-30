@@ -59,25 +59,32 @@ Singleton {
     }
     readonly property bool mediaChip: facts.media && baseMode !== "media"
     readonly property bool recordingChip: facts.recording && baseMode !== "recording"
-    property string islandMode: baseMode
     // When the island shows something other than the clock as its base,
     // the date/time moves into the bar's right module.
     readonly property bool clockInBar: baseMode !== "clock"
-    // The controller prompt outranks the base state (see the gamepad prompt below).
-    readonly property string restMode: gamepadPrompt ? "gamepad" : baseMode
-    function resting() {
-        return voiceActive ? "voice" : (gamepadPrompt ? "gamepad" : baseMode)
+
+    // What the island shows: the one decision point. Handlers only change the facts
+    // above and the interrupt state below (alert, voice, controller prompt); nothing
+    // assigns the result, so it never depends on the order events arrive in.
+    // Priority: alert > voice > controller prompt > base. A lower state that is
+    // still pending shows again when the higher one ends.
+    readonly property string islandMode: alert !== "" ? alert : voiceActive ? "voice" : gamepadPrompt ? "gamepad" : baseMode
+
+    // Short alerts (volume, battery, ...): the latest replaces the previous one and
+    // restarts the timeout.
+    property string alert: ""
+    function show(mode) {
+        alert = mode
+        islandTimer.restart()
     }
-    onBaseModeChanged: if (!islandTimer.running) islandMode = resting()
     Timer {
         id: islandTimer
         interval: 2200
-        onTriggered: root.islandMode = root.resting()
+        onTriggered: root.alert = ""
     }
 
     // Voice conversation (ephemeral): what the assistant says / the live
     // transcript of the user's reply. Driven over IPC by ttsd / sttd.
-    // Short alerts (volume, ...) can interrupt it; it returns afterwards.
     property bool voiceActive: false
     property string voiceKind: "" // say | listen | final | notice
     property string voiceText: ""
@@ -85,8 +92,6 @@ Singleton {
         voiceKind = kind
         voiceText = text
         voiceActive = true
-        if (!islandTimer.running)
-            islandMode = "voice"
         voiceTimer.interval = lingerMs
         voiceTimer.restart()
     }
@@ -94,8 +99,6 @@ Singleton {
         voiceTimer.stop()
         voiceActive = false
         voiceText = ""
-        if (!islandTimer.running)
-            islandMode = resting()
     }
     // Failsafe so a lost "speech ended" message can't pin the island.
     Timer {
@@ -136,10 +139,6 @@ Singleton {
         btUp = up !== false
         show("bluetooth")
     }
-    function show(mode) {
-        islandMode = mode
-        islandTimer.restart()
-    }
     function showBattery() {
         show("battery")
     }
@@ -150,7 +149,7 @@ Singleton {
         show("network")
     }
 
-    // Controller prompt (persistent until answered or timed out): a Bluetooth controller
+    // Controller prompt (until answered or timed out): a Bluetooth controller
     // connected, so offer to launch Niriplay. Driven by the controller itself through
     // GamepadService: left/right move the highlight, A picks, B dismisses.
     property bool gamepadPrompt: false
@@ -164,15 +163,12 @@ Singleton {
         gamepadPrompt = true
         gamepadChoice = 0
         gamepadTimer.restart()
-        islandMode = "gamepad"
     }
     function dismissGamepadPrompt() {
         if (!gamepadPrompt)
             return
         gamepadPrompt = false
         gamepadTimer.stop()
-        if (!islandTimer.running)
-            islandMode = resting()
     }
     function gamepadAction(name) {
         if (!gamepadPrompt)

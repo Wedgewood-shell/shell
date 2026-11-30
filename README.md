@@ -97,9 +97,12 @@ coalesced target updates and support for reversal and live menu resizing.
 
 - Services expose system state and emit events. They do not open UI windows.
 - `Integration.qml` connects service events to presentation controllers.
-- `IslandController` owns the current alert, timeout, and Bluetooth alert payload.
-  Alerts preserve the original policy: the latest event replaces the previous one
-  and restarts the 2.2-second timeout.
+- `IslandController` decides what the island shows, in one read-only binding
+  (`islandMode`). Handlers never assign it; they update facts or interrupt state:
+  `facts` (the base-state inputs), the current alert, voice, and the controller
+  prompt. Priority: alert > voice > controller prompt > base state, regardless of
+  the order events arrive in; when one ends, whatever is pending under it shows.
+  The latest alert replaces the previous one and restarts the 2.2-second timeout.
 - `OverlayController` owns menu mode, output selection, open/closing state,
   per-output island widths, and requests that an existing workspace HUD dismiss.
 - `WorkspaceController` combines bursts of Niri changes into one HUD request,
@@ -206,6 +209,15 @@ horizontal action tiles.
    its width in the mode selection there.
 4. Emit a signal from its service and route it in `Integration.qml` using
    `IslandController.show("example")`. Keep transient payloads in the controller.
+   Never assign `IslandController.islandMode`; it is derived.
+
+### Add a base state
+
+1. Add its input to `IslandController.facts`, and its place in the priority order
+   to `baseMode`.
+2. Add a view as for an alert (active when `islandMode` is its name).
+3. Add scenarios to `baseChecks()` in `tests/smoke.qml`, including how it ranks
+   against every other base state.
 
 ## Existing IPC commands
 

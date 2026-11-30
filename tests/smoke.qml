@@ -282,6 +282,8 @@ ShellRoot {
         expectIsland("recording", "recording", false, false, "lone recording keeps the island")
         setFacts({})
     }
+    // Interrupts: alert > voice > controller prompt > base, whatever order they
+    // arrive in; each one ending reveals whatever is pending under it.
     function alertStart() {
         setFacts({})
         IslandController.showVolume()
@@ -290,23 +292,31 @@ ShellRoot {
             name: "Test"
         }, false)
         check(!IslandController.btUp && IslandController.islandMode === "bluetooth", "latest alert replaces the previous one")
+        IslandController.showGamepadPrompt()
+        check(IslandController.islandMode === "bluetooth", "prompt after an alert waits behind it")
         setFacts({ helium: true })
         check(IslandController.islandMode === "bluetooth", "alert holds the island while the base changes")
     }
     function alertExpired() {
-        check(IslandController.islandMode === "helium", "expired alert returns to the current base, not the old one")
-        setFacts({})
+        check(IslandController.islandMode === "gamepad", "expired alert reveals the pending prompt")
+        IslandController.dismissGamepadPrompt()
+        check(IslandController.islandMode === "helium", "dismissed prompt reveals the current base, not the old one")
+        IslandController.showGamepadPrompt()
+        IslandController.showVolume()
+        check(IslandController.islandMode === "volume", "alert after a prompt covers it")
         IslandController.voiceSay("hello")
-        check(IslandController.islandMode === "voice", "voice takes the island")
+        check(IslandController.islandMode === "volume", "voice waits behind an alert")
+    }
+    function voiceRevealed() {
+        check(IslandController.islandMode === "voice", "expired alert reveals voice over the prompt")
         setFacts({ media: true })
         check(IslandController.islandMode === "voice", "voice holds the island while the base changes")
         IslandController.voiceSayEnd()
-        check(IslandController.islandMode === "media", "voice ends on the current base")
-        IslandController.showGamepadPrompt()
-        check(IslandController.islandMode === "gamepad", "controller prompt takes the island")
+        check(IslandController.islandMode === "gamepad", "voice ending reveals the pending prompt")
         IslandController.dismissGamepadPrompt()
-        check(IslandController.islandMode === "media", "dismissed prompt returns to the base")
+        check(IslandController.islandMode === "media", "dismissed prompt reveals the current base")
         setFacts({})
+        check(IslandController.islandMode === "clock", "base follows facts with nothing pending")
     }
 
     // Runs each step, then waits its `wait` (ms) before the next one.
@@ -319,7 +329,8 @@ ShellRoot {
         { run: batteryChecks, wait: 0 },
         { run: baseChecks, wait: 0 },
         { run: alertStart, wait: 2600 },    // alerts time out after 2.2 s
-        { run: alertExpired, wait: 0 }
+        { run: alertExpired, wait: 2600 },
+        { run: voiceRevealed, wait: 0 }
     ]
     property int step: 0
     property int assertions: 0
