@@ -121,6 +121,16 @@ Singleton {
     }
     // Smallest whole logical surface size >= v that is also whole in device pixels.
     // Otherwise the compositor rescales the buffer (62.5px tall) and blurs it all.
+    // Same, but even in device pixels, for a surface centred on the output: its centre
+    // (where the menu pill is centred) is then on a whole device pixel too.
+    function surfaceSizeEven(v, dpr) {
+        for (let s = Math.ceil(v - 1e-6); s < Math.ceil(v) + 32; s++) {
+            const d = s * dpr
+            if (Math.abs(d - Math.round(d)) < 1e-6 && Math.round(d) % 2 === 0)
+                return s
+        }
+        return surfaceSize(v, dpr)
+    }
     function surfaceSize(v, dpr) {
         for (let s = Math.ceil(v - 1e-6); s < Math.ceil(v) + 16; s++)
             if (Math.abs(s * dpr - Math.round(s * dpr)) < 1e-6)

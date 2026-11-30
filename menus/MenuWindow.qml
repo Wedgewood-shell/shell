@@ -77,7 +77,8 @@ PanelWindow {
     anchors.top: true
     // Whole device pixels too, or niri rescales (and blurs) the buffer.
     // Wide enough for the closed pill off centre (see closedOffset).
-    implicitWidth: Theme.surfaceSize(900, devicePixelRatio)
+    // Even in device pixels: it is centred on the output, and the pill on it.
+    implicitWidth: Theme.surfaceSizeEven(900, devicePixelRatio)
     implicitHeight: Theme.surfaceSize(Theme.topMargin + Math.max(640, layoutHeight + 64 + detailSpace), devicePixelRatio)
     // On a compact bar (see Bar.qml) the closed pill matches the shrunken island, and
     // grows to full size and position as the menu opens.
