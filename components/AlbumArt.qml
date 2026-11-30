@@ -19,9 +19,10 @@ ClippingRectangle {
         cache: false
         smooth: true
         mipmap: true
-        // Decode at the displayed size (sharp, and no full-size cover in memory).
-        sourceSize.width: Math.ceil(art.width * 2)
-        sourceSize.height: Math.ceil(art.height * 2)
+        // Decoded at a fixed size: tying it to the (animated) width reloaded the
+        // image on every frame of a resize and flashed the placeholder note.
+        sourceSize.width: 128
+        sourceSize.height: 128
         visible: status === Image.Ready
     }
     IconLabel {
