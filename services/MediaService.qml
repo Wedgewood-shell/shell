@@ -29,6 +29,11 @@ Singleton {
     readonly property string title: player ? (player.trackTitle || player.identity || "") : ""
     readonly property string artist: player ? (player.trackArtist || "") : ""
     readonly property string artUrl: player ? (player.trackArtUrl || "") : ""
+    // What album art loads: cached, so every view of it (island, chip, expanded
+    // player) shares one decoded image and a newly created view shows it at once.
+    // Players (Chromium) reuse temporary file paths for different covers, so a local
+    // file is keyed by the track too (the query does not change the file read).
+    readonly property string artSource: artUrl.startsWith("file:") ? artUrl + "?track=" + encodeURIComponent(title + "\u0001" + artist) : artUrl
     readonly property real length: player && player.lengthSupported ? player.length : 0
     // Polled (MPRIS doesn't push position changes), see the timer below.
     property real position: 0

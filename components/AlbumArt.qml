@@ -15,8 +15,9 @@ ClippingRectangle {
         source: art.source
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        // Players (Chromium) reuse temporary file paths for different covers.
-        cache: false
+        // Cached (see MediaService.artSource): a remote cover is otherwise downloaded
+        // again by each new view, which shows the placeholder meanwhile.
+        cache: true
         smooth: true
         mipmap: true
         // Decoded at a fixed size: tying it to the (animated) width reloaded the

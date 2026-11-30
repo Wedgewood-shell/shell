@@ -34,7 +34,7 @@ Item {
         width: size
         height: size
         radius: 6 + (Theme.closedRadius - 6) * view.collapse
-        source: MediaService.artUrl
+        source: MediaService.artSource
         opacity: MediaService.playing ? 1 : 0.6
         Behavior on opacity {
             NumberAnimation {

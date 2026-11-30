@@ -47,7 +47,7 @@ MenuPage {
         width: 76
         height: 76
         radius: Theme.closedRadius
-        source: MediaService.artUrl
+        source: MediaService.artSource
         opacity: page.playing ? 1 : 0.6
         Behavior on opacity {
             NumberAnimation {
