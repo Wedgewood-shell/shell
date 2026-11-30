@@ -95,7 +95,8 @@ PanelWindow {
             easing.type: Easing.InOutCubic
         }
     }
-    readonly property real closedC: c * (1 - openness)
+    readonly property bool inPlace: page !== null && page.inPlace
+    readonly property real closedC: inPlace ? c : c * (1 - openness)
     // Grows only while a page has a detail surface; then stays put while it is shown.
     readonly property real detailSpace: page && page.detail ? page.detailHeight + detailGap : 0
     readonly property int detailGap: 12
@@ -150,6 +151,7 @@ PanelWindow {
         expandedWidth: Theme.pxEven(win.layoutWidth, win.devicePixelRatio)
         expandedHeight: Theme.px(win.layoutHeight, win.devicePixelRatio)
         duration: win.open ? Theme.morphDuration : win.closeDuration
+        expandedRadius: win.inPlace && win.layoutHeight <= Theme.barHeight + 1 ? Theme.closedRadius : Theme.openRadius
     }
     IslandHandoff {
         id: handoff
@@ -206,7 +208,7 @@ PanelWindow {
     Rectangle {
         id: pill
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.horizontalCenterOffset: win.closedOffset * (1 - win.morphT)
+        anchors.horizontalCenterOffset: win.inPlace ? win.closedOffset : win.closedOffset * (1 - win.morphT)
         anchors.alignWhenCentered: false   // see Bar.qml; the width is pixel-snapped
         // Closed on a compact bar it matches the bar's island exactly (see Bar.qml).
         y: Theme.topMargin + (Theme.compactTopFor(geometry.collapsedHeight, win.devicePixelRatio) - Theme.topMargin) * win.closedC
@@ -279,21 +281,26 @@ PanelWindow {
                 visible: (win.page && win.page.showHeader && win.page.showDivider)
             }
             Row {
+                id: header
                 x: 18
                 height: 42
-                spacing: 12
+                // In place, the same metrics as the island's view (HeliumView), so the
+                // text does not move or change when editing starts.
+                spacing: win.inPlace ? 10 : 12
                 opacity: (win.page && win.page.showHeader) ? win.switchFade : 0
                 Text {
+                    id: headerGlyph
                     anchors.verticalCenter: parent.verticalCenter
                     text: (win.page ? win.page.glyph : "")
-                    color: Theme.highlight
+                    color: win.page ? win.page.glyphColor : Theme.highlight
                     font.family: Theme.fontFamily
-                    font.pixelSize: 17
+                    font.pixelSize: win.inPlace ? 18 : 17
+                    font.weight: win.inPlace ? Font.DemiBold : Font.Normal
                 }
                 Item {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: content.width - 80
-                    height: 24
+                    width: win.inPlace ? content.width - header.x - headerGlyph.width - header.spacing - 18 : content.width - 80
+                    height: win.inPlace ? 30 : 24
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width
@@ -303,11 +310,13 @@ PanelWindow {
                         font.weight: (win.page && win.page.tiles) ? Font.DemiBold : Font.Normal
                         color: Theme.muted
                         font.family: Theme.fontFamily
-                        font.pixelSize: 15
+                        font.pixelSize: win.inPlace ? 18 : 15
                     }
                     SearchField {
                         id: field
                         anchors.fill: parent
+                        font.pixelSize: win.inPlace ? 18 : 15
+                        font.weight: win.inPlace ? Font.DemiBold : Font.Normal
                         readOnly: (win.page && win.page.inputReadOnly)
                         echoMode: (win.page && win.page.password) ? TextInput.Password : TextInput.Normal
                         Keys.onPressed: event => {

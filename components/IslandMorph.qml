@@ -24,7 +24,8 @@ Scope {
     property real toRadius: Theme.closedRadius
     readonly property real targetWidth: expanded ? expandedWidth : collapsedWidth
     readonly property real targetHeight: expanded ? expandedHeight : collapsedHeight
-    readonly property real targetRadius: expanded ? Theme.openRadius : Theme.closedRadius
+    property real expandedRadius: Theme.openRadius
+    readonly property real targetRadius: expanded ? expandedRadius : Theme.closedRadius
     readonly property real width: fromWidth + (toWidth - fromWidth) * progress
     readonly property real height: fromHeight + (toHeight - fromHeight) * progress
     readonly property real radius: fromRadius + (toRadius - fromRadius) * progress

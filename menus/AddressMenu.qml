@@ -6,7 +6,11 @@ import ".."
 MenuPage {
     id: page
     title: "Search or enter address"
-    glyph: Theme.cp(0xF059F)
+    // Opens over the island's address bar, looking the same (see HeliumView).
+    inPlace: true
+    readonly property bool secure: HeliumService.url.startsWith("https://") && query === initialText
+    glyph: secure ? Theme.cp(0xF033E) : Theme.cp(0xF059F)
+    glyphColor: secure ? Theme.highlight : Theme.muted
     showDivider: results.length > 0
     // Same footprint as the closed island until there are suggestions to show.
     contentWidth: Theme.islandHeliumWidth

@@ -13,6 +13,11 @@ Item {
     // Text the input starts with (selected) when the page opens.
     property string initialText: ""
     property bool showHeader: true
+    // Opens in place over the island instead of growing into a centred menu: it keeps
+    // the island's position, compact scale and corner radius (until it grows for
+    // results), and its input row uses the island's text metrics.
+    property bool inPlace: false
+    property color glyphColor: Theme.highlight
     // Rule under the input row.
     property bool showDivider: true
     property bool showResults: true
