@@ -45,12 +45,16 @@ Singleton {
         p.editorRequested.connect(onRequest)
         p.suggestionsReady.connect(onSuggestions)
         p.windowsChanged.connect(onWindows)
-        p.connectedChanged.connect(onConnected)
+        // (A socket provider has no connectedChanged signal; it unregisters itself
+        // when its connection drops.)
+        if (p.connectedChanged)
+            p.connectedChanged.connect(onConnected)
         links[p.providerId] = () => {
             p.editorRequested.disconnect(onRequest)
             p.suggestionsReady.disconnect(onSuggestions)
             p.windowsChanged.disconnect(onWindows)
-            p.connectedChanged.disconnect(onConnected)
+            if (p.connectedChanged)
+                p.connectedChanged.disconnect(onConnected)
         }
         providers = providers.concat([p])
     }
@@ -70,6 +74,21 @@ Singleton {
             lastProvider = null
     }
     Component.onCompleted: register(HeliumService)
+
+    // Apps connect here (one SynergyConnection each). QS_SYNERGY_SOCKET overrides the
+    // path (the test harness uses its own).
+    readonly property string socketPath: Quickshell.env("QS_SYNERGY_SOCKET") || ((Quickshell.env("XDG_RUNTIME_DIR") || "/run/user/1000") + "/quickshell-synergy.sock")
+    property int connections: 0
+    function nextConnectionId() {
+        return ++connections
+    }
+    SocketServer {
+        active: true
+        path: root.socketPath
+        handler: Component {
+            SynergyConnection {}
+        }
+    }
 
     // ---- what the island shows ----
     readonly property var focusedProvider: providers.find(p => p.connected && p.focusedId) || null

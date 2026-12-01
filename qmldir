@@ -79,3 +79,4 @@ RecordingView island/views/RecordingView.qml
 RecordingChip bar/RecordingChip.qml
 MediaMenu menus/MediaMenu.qml
 singleton Synergy core/Synergy.qml
+SynergyConnection services/SynergyConnection.qml

@@ -253,6 +253,13 @@ Singleton {
     }
 
     signal eventReceived(var event, var previousWindows, var previousWorkspaces)
+    // The focused window's app id ("" when none), e.g. to check an app's own claim of focus.
+    readonly property string focusedAppId: {
+        for (const k in windows)
+            if (windows[k].is_focused)
+                return windows[k].app_id || ""
+        return ""
+    }
     readonly property string windowTitle: {
         for (const k in windows)
             if (windows[k].is_focused)

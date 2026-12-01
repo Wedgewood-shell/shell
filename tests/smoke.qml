@@ -1,6 +1,7 @@
 //@ pragma UseQApplication
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import ".."
 
 ShellRoot {
@@ -49,6 +50,55 @@ ShellRoot {
         function setEditorOpen(w, o) {
             log({ cmd: "editor", window: w, open: o })
         }
+    }
+    // An app on the Synergy socket (this test instance's own, see scripts/check.py).
+    Socket {
+        id: app
+        path: Synergy.socketPath
+        property var received: []
+        function send(o) {
+            write((typeof o === "string" ? o : JSON.stringify(o)) + "\n")
+            flush()
+        }
+        onConnectedChanged: if (connected) {
+            send({ type: "hello", protocol: 1, app: "Test app", app_id: "test.not-running", capabilities: ["address.v1", "bogus.v9"] })
+            send({ type: "windows", windows: [{ id: 5, url: "https://socket.test/", title: "<b>t</b>", tab: 1, focused: true, progress: 7 }] })
+        }
+        parser: SplitParser {
+            onRead: line => {
+                const m = JSON.parse(line)
+                app.received = app.received.concat([m])
+                if (m.type === "complete")
+                    app.send({ type: "suggestions", request: m.request, items: [{ contents: "socket.test", fill: "https://socket.test/", type: "history-url", default: true, junk: 1 }] })
+            }
+        }
+    }
+    function socketProvider() {
+        return Synergy.providers.find(p => p.name === "Test app") || null
+    }
+    function socketStart() {
+        app.connected = true
+    }
+    function socketChecks() {
+        const p = socketProvider()
+        check(p !== null, "socket app registers as an address provider")
+        const welcome = app.received.find(m => m.type === "welcome")
+        check(welcome && welcome.capabilities.length === 1 && welcome.capabilities[0] === "address.v1", "welcome lists only the capabilities the shell knows")
+        check(p.windows[5].url === "https://socket.test/" && p.windows[5].progress === 1, "window state arrives (and is sanitised)")
+        check(p.focusedId === 0 && !Synergy.active, "focus claim ignored while niri focuses another app")
+        Synergy.setTarget(p, 5)
+        Synergy.complete("soc")
+        app.send("{not json")
+        app.send({ type: "dance" })
+    }
+    function socketReplies() {
+        check(app.received.some(m => m.type === "complete" && m.window === 5 && m.text === "soc"), "completion request reaches the app")
+        check(Synergy.suggestions.length === 1 && Synergy.suggestions[0].contents === "socket.test" && Synergy.suggestions[0].junk === undefined, "the app's suggestions come back (unknown keys dropped)")
+        check(app.received.filter(m => m.type === "error").length === 2, "bad lines get errors, and the connection stays")
+        app.connected = false
+    }
+    function socketGone() {
+        check(socketProvider() === null && Synergy.editorProvider === null, "a disconnected app is unregistered and loses the editor")
     }
     FakeBrowser {
         id: browserA
@@ -455,6 +505,10 @@ ShellRoot {
         { run: workspaceChecks, wait: 0 },    // replaces NiriService.windows
         { run: batteryChecks, wait: 0 },
         { run: synergyChecks, wait: 0 },
+        { run: socketStart, wait: 400 },
+        { run: socketChecks, wait: 400 },
+        { run: socketReplies, wait: 400 },
+        { run: socketGone, wait: 0 },
         { run: baseChecks, wait: 0 },
         { run: alertStart, wait: 2600 },    // alerts time out after 2.2 s
         { run: alertExpired, wait: 2600 },

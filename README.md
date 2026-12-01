@@ -45,7 +45,7 @@ the island.
 
 Base states, by priority (`IslandController.baseMode`): recording setup
 ("Initializing Recording", spinner; `capture-run` keeps a `starting` marker file
-while the recorder starts) > Helium's address bar (a Helium window focused) >
+while the recorder starts) > the address bar (a window of a Synergy address provider focused, see below) >
 a recording's first 5 s > media > the recording afterwards > clock. A recording that
 loses to a higher base collapses into a chip (blinker + elapsed time,
 `bar/RecordingChip.qml`) right of the island; a collapsed media chip sits left of it. Any base other than the clock moves the
@@ -126,6 +126,25 @@ coalesced target updates and support for reversal and live menu resizing.
   animation. Its Loader instantiates the selected menu page. Pages own their
   results, actions, navigation and content dimensions.
 - `BluetoothService` owns pending pairing so switching pages does not lose it.
+
+## Synergy
+
+Apps can offer capabilities to the shell; the shell keeps the UI, animation,
+keyboard focus and priority, and apps only supply data and carry out named actions
+(`core/Synergy.qml`). The one capability so far is `address.v1`: an address bar the
+island shows (`island/views/AddressView.qml`) and edits (`menus/AddressMenu.qml`),
+with completions. Helide is the built-in provider (`services/HeliumService.qml`, over
+Helide's own socket). Any other app connects to `$XDG_RUNTIME_DIR/quickshell-synergy.sock`
+and speaks JSON lines, documented at the top of `services/SynergyConnection.qml`:
+a `hello` with its capabilities (and its niri `app_id`, so its focus claims are only
+believed while niri focuses it), its windows' state, editor requests and completion
+replies. `scripts/synergy-demo.py` is a stand-in browser to try it with.
+
+The island follows the provider whose window has focus. The editor is bound to the
+provider and window it opened for: it keeps sending there while it has the keyboard,
+ignores late or foreign completion replies, and closes when that window, its tab or
+the app goes away. It is never retargeted to another app. The smoke checks cover
+this with two fake providers and a real socket client.
 
 ## Workspace HUD navigation
 
@@ -282,7 +301,7 @@ Browser results (tabs, bookmarks, history from hyprbeam's `helide` plugin) are o
 *found* by hyprbeam: their `data.kind` is `browser-tab` or `browser-url`, and the menu
 opens them itself. A tab is switched to through `island-tabs-ctl`, as in the Windows
 menu. A URL opens in a new tab with `helium-browser`, or with the "Open in Current Tab"
-action through `HeliumService.navigate`, and the most recent Helium window is then
+action through `HeliumService.navigate`, and the most recent Helide window is then
 focused. "Copy URL" uses `wl-copy`.
 
 Voice conversation (ephemeral island state `voice`, driven by the `ttsd` / `sttd` user services):
