@@ -2,20 +2,20 @@ import QtQuick
 import Quickshell
 import ".."
 
-// Edits the focused Helium window's address bar, with its suggestions.
+// Edits the address of the window Synergy's editor is bound to, with its suggestions.
 MenuPage {
     id: page
     title: "Search or enter address"
-    // Opens over the island's address bar, looking the same (see HeliumView).
+    // Opens over the island's address bar, looking the same (see AddressView).
     inPlace: true
-    readonly property bool secure: HeliumService.url.startsWith("https://") && query === initialText
+    readonly property bool secure: Synergy.editorUrl.startsWith("https://") && query === initialText
     glyph: secure ? Theme.cp(0xF033E) : Theme.cp(0xF059F)
     glyphColor: secure ? Theme.highlight : Theme.muted
     showDivider: results.length > 0
     // Same footprint as the closed island until there are suggestions to show.
-    contentWidth: Theme.islandHeliumWidth
+    contentWidth: Theme.islandAddressWidth
     contentHeight: results.length ? 56 + Math.min(results.length, maxRows) * 46 + 6 : Theme.barHeight
-    initialText: HeliumService.url
+    initialText: Synergy.editorUrl
     property string lastQuery: "\u0000"
     readonly property var glyphs: ({
             "search-what-you-typed": Theme.cp(0xF0349),
@@ -29,7 +29,7 @@ MenuPage {
     function filter(q) {
         if (q.trim() === "" || q === initialText)
             return []
-        return HeliumService.suggestions.map(s => ({
+        return Synergy.suggestions.map(s => ({
                     name: s.contents || s.url,
                     sub: s.description || "",
                     glyph: page.glyphs[s.type] || Theme.cp(0xF059F),
@@ -78,14 +78,14 @@ MenuPage {
         const fresh = query !== lastQuery
         if (fresh) {
             lastQuery = query
-            HeliumService.complete(query === initialText ? "" : query)
+            Synergy.complete(query === initialText ? "" : query)
         }
         const keep = currentIndex
         results = filter(query)
         currentIndex = fresh ? 0 : Math.max(0, Math.min(keep, results.length - 1))
     }
     Connections {
-        target: HeliumService
+        target: Synergy
         function onSuggestionsChanged() {
             page.refresh()
         }
@@ -95,19 +95,19 @@ MenuPage {
         if (!(event.modifiers & Qt.ControlModifier) || (event.modifiers & (Qt.AltModifier | Qt.MetaModifier)))
             return false
         if (event.key === Qt.Key_T && !(event.modifiers & Qt.ShiftModifier)) {
-            HeliumService.newTab()        // the new tab page asks for the editor again
+            Synergy.newTab()        // the new tab page asks for the editor again
             return true
         }
         if (event.key === Qt.Key_W && !(event.modifiers & Qt.ShiftModifier)) {
             OverlayController.launcherOpen = false
-            HeliumService.closeTab()
+            Synergy.closeTab()
             return true
         }
         return false
     }
     function activate(item) {
         OverlayController.launcherOpen = false
-        HeliumService.navigate(item.fill)
+        Synergy.navigate(item.fill)
     }
     function submit() {
         const item = results[currentIndex]
@@ -115,7 +115,7 @@ MenuPage {
             return activate(item)
         if (query.trim() !== "") {
             OverlayController.launcherOpen = false
-            HeliumService.navigate(query)
+            Synergy.navigate(query)
         }
     }
 }

@@ -12,6 +12,99 @@ ShellRoot {
         id: island
         visible: false
     }
+    // A Synergy address.v1 provider that records the shell's requests (see
+    // core/Synergy.qml) and answers completions with `reply`.
+    component FakeBrowser: QtObject {
+        property string providerId
+        property string name: "Fake"
+        property bool connected: true
+        property var windows: ({})
+        property var focusedId: 0
+        property var lastId: 0
+        property var calls: []
+        property var reply: null
+        signal editorRequested(var window)
+        signal suggestionsReady(string requestId, var items)
+        function log(c) {
+            calls = calls.concat([c])
+        }
+        function last(cmd) {
+            const c = calls.filter(x => x.cmd === cmd)
+            return c.length ? c[c.length - 1] : null
+        }
+        function navigate(w, t) {
+            log({ cmd: "navigate", window: w, text: t })
+        }
+        function complete(w, id, t) {
+            log({ cmd: "complete", window: w, id: id, text: t })
+            if (reply)
+                suggestionsReady(id, reply)
+        }
+        function newTab(w) {
+            log({ cmd: "new_tab", window: w })
+        }
+        function closeTab(w) {
+            log({ cmd: "close_tab", window: w })
+        }
+        function setEditorOpen(w, o) {
+            log({ cmd: "editor", window: w, open: o })
+        }
+    }
+    FakeBrowser {
+        id: browserA
+        providerId: "test:a"
+    }
+    FakeBrowser {
+        id: browserB
+        providerId: "test:b"
+    }
+    // Two providers: the island follows focus; the editor stays bound to the window
+    // it was opened for; only the latest completion reply from that provider counts;
+    // a disconnect drops the target.
+    function synergyChecks() {
+        const a = browserA, b = browserB
+        Synergy.register(a)
+        Synergy.register(b)
+        Synergy.register(a)
+        check(Synergy.providers.filter(p => p === a).length === 1, "a provider registers once")
+        a.windows = { 1: { url: "https://a.org/", tab: 1 } }
+        a.lastId = 1
+        a.focusedId = 1
+        check(Synergy.active && Synergy.currentProvider === a && Synergy.url === "https://a.org/", "island follows the focused provider")
+        a.focusedId = 0
+        b.windows = { 7: { url: "https://b.org/", tab: 1, loading: true, progress: 0.5 } }
+        b.lastId = 7
+        b.focusedId = 7
+        check(Synergy.currentProvider === b && Synergy.url === "https://b.org/" && Synergy.loading && Synergy.progress === 0.5, "focus moves to the other provider")
+        b.focusedId = 0
+        check(!Synergy.active && Synergy.hasTarget && Synergy.url === "https://b.org/", "unfocused: the last provider's window stays the target")
+        Synergy.setTarget(a, 1)
+        b.focusedId = 7
+        Synergy.complete("goo")
+        Synergy.navigate("x")
+        check(a.last("complete").window === 1 && a.last("navigate").window === 1 && b.calls.length === 0, "editor keeps its original target when focus moves")
+        check(Synergy.editorUrl === "https://a.org/", "editor shows its target's address")
+        Synergy.complete("g")
+        const stale = a.last("complete").id
+        Synergy.complete("go")
+        const latest = a.last("complete").id
+        a.suggestionsReady(stale, [{ contents: "old" }])
+        check(Synergy.suggestions.length === 0, "late completion reply ignored")
+        a.suggestionsReady(latest, [{ contents: "new" }])
+        b.suggestionsReady(latest, [{ contents: "other" }])
+        check(Synergy.suggestions.length === 1 && Synergy.suggestions[0].contents === "new", "only the target provider's latest reply counts")
+        Synergy.complete("  ")
+        check(Synergy.suggestions.length === 0, "blank input clears completions")
+        const before = a.calls.length
+        a.connected = false
+        Synergy.navigate("y")
+        check(Synergy.editorProvider === null && a.calls.length === before, "disconnect drops the target; nothing is retargeted")
+        check(Synergy.currentProvider === b, "the other provider still drives the island")
+        a.connected = true
+        Synergy.unregister(a)
+        Synergy.unregister(b)
+        check(Synergy.providers.indexOf(a) < 0 && Synergy.providers.indexOf(b) < 0 && !Synergy.active, "providers unregister")
+    }
     function batteryChecks() {
         const previous = { known: BatteryService.acKnown, onBat: BatteryService.onBat, status: BatteryService.batteryStatus }
         try {
@@ -148,11 +241,15 @@ ShellRoot {
         menu.page.activate(menu.page.results.find(i => i.act === "extend"))
         check(DisplayService.displayStage === "extend", "display submenu")
         check(menu.page.handleKey(Qt.Key_Escape) && DisplayService.displayStage === "main", "display back")
-        select("address")
-        HeliumService.suggestions = [
+        browserA.windows = { 1: { url: "https://a.org/" } }
+        browserA.reply = [
             { contents: "google.com", default: true, description: "Google", fill: "https://google.com", type: "history-url", url: "https://google.com/" },
             { contents: "google translate", default: false, fill: "google translate", type: "search-suggest", url: "" }
         ]
+        Synergy.register(browserA)
+        Synergy.setTarget(browserA, 1)
+        select("address")
+        check(menu.page.initialText === "https://a.org/", "address editor starts with its target's address")
         menu.page.query = "goo"
         check(menu.page.completion === "gle.com", "address inline completion (got '" + menu.page.completion + "')")
         menu.page.query = "GOOG"
@@ -166,7 +263,11 @@ ShellRoot {
         check(menu.page.completion === "", "no completion while another row is highlighted")
         menu.page.query = "goo translate"
         check(menu.page.completion === "", "no completion with spaces (a search)")
-        HeliumService.suggestions = []
+        menu.page.submit()
+        check(browserA.last("navigate").window === 1 && browserA.last("navigate").text === "https://google.com", "submit navigates the target to the selected suggestion")
+        Synergy.unregister(browserA)
+        browserA.reply = null
+        browserA.calls = []
         select("media")
         check(menu.page.inPlace && !menu.page.showHeader && menu.page.contentWidth === Theme.islandMediaWidth, "media player opens in place at the media island's width")
         check(Theme.trackTime(10) === "0:10" && Theme.trackTime(205) === "3:25" && Theme.trackTime(3725) === "1:02:05", "track time format")
@@ -262,7 +363,7 @@ ShellRoot {
     // depend on what is playing, focused or recording on the machine running it.
     function facts(over) {
         return Object.assign({
-            helium: false,
+            address: false,
             media: false,
             recording: false,
             recSecs: -1,
@@ -282,25 +383,25 @@ ShellRoot {
         setFacts({})
         expectIsland("clock", "clock", false, false, "idle")
         check(island.implicitWidth === Theme.pxEven(Theme.islandBaseWidth, island.dpr), "clock has stable base width")
-        setFacts({ helium: true })
-        expectIsland("helium", "helium", false, false, "Helium focused")
-        setFacts({ helium: true, media: true })
-        expectIsland("helium", "helium", true, false, "Helium over media")
+        setFacts({ address: true })
+        expectIsland("address", "address", false, false, "Helium focused")
+        setFacts({ address: true, media: true })
+        expectIsland("address", "address", true, false, "Helium over media")
         setFacts({ media: true })
         expectIsland("media", "media", false, false, "Helium loses focus to media")
         setFacts({})
         expectIsland("clock", "clock", false, false, "media ends")
-        setFacts({ recStarting: true, helium: true, media: true })
+        setFacts({ recStarting: true, address: true, media: true })
         expectIsland("recording", "recording", true, false, "recording setup outranks Helium")
         setFacts({ media: true, recording: true, recSecs: 4 })
         expectIsland("recording", "recording", true, false, "fresh recording outranks media")
         setFacts({ media: true, recording: true, recSecs: 5 })
         expectIsland("media", "media", false, true, "recording drops below media at 5 s")
-        setFacts({ helium: true, recording: true, recSecs: 2 })
-        expectIsland("helium", "helium", false, true, "Helium outranks fresh recording")
-        setFacts({ helium: true, media: true, recording: true, recSecs: 30 })
-        expectIsland("helium", "helium", true, true, "both chips beside Helium")
-        setFacts({ helium: true, media: true, mediaFocus: true })
+        setFacts({ address: true, recording: true, recSecs: 2 })
+        expectIsland("address", "address", false, true, "Helium outranks fresh recording")
+        setFacts({ address: true, media: true, recording: true, recSecs: 30 })
+        expectIsland("address", "address", true, true, "both chips beside Helium")
+        setFacts({ address: true, media: true, mediaFocus: true })
         expectIsland("media", "media", false, false, "open player merges the media chip back into the island")
         setFacts({ mediaFocus: true, recStarting: true })
         expectIsland("media", "media", false, false, "open player keeps the island during recording setup")
@@ -320,13 +421,13 @@ ShellRoot {
         check(!IslandController.btUp && IslandController.islandMode === "bluetooth", "latest alert replaces the previous one")
         IslandController.showGamepadPrompt()
         check(IslandController.islandMode === "bluetooth", "prompt after an alert waits behind it")
-        setFacts({ helium: true })
+        setFacts({ address: true })
         check(IslandController.islandMode === "bluetooth", "alert holds the island while the base changes")
     }
     function alertExpired() {
         check(IslandController.islandMode === "gamepad", "expired alert reveals the pending prompt")
         IslandController.dismissGamepadPrompt()
-        check(IslandController.islandMode === "helium", "dismissed prompt reveals the current base, not the old one")
+        check(IslandController.islandMode === "address", "dismissed prompt reveals the current base, not the old one")
         IslandController.showGamepadPrompt()
         IslandController.showVolume()
         check(IslandController.islandMode === "volume", "alert after a prompt covers it")
@@ -353,6 +454,7 @@ ShellRoot {
         { run: menuChecks, wait: 0 },
         { run: workspaceChecks, wait: 0 },    // replaces NiriService.windows
         { run: batteryChecks, wait: 0 },
+        { run: synergyChecks, wait: 0 },
         { run: baseChecks, wait: 0 },
         { run: alertStart, wait: 2600 },    // alerts time out after 2.2 s
         { run: alertExpired, wait: 2600 },

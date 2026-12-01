@@ -83,9 +83,9 @@ Pill {
         if (alert.active)
             return alert.targetWidth + 36
         switch (IslandController.islandMode) {
-        case "helium":
+        case "address":
         case "voice":
-            return Theme.islandHeliumWidth
+            return Theme.islandAddressWidth
         case "media":
             return Theme.islandMediaWidth
         case "gamepad":
@@ -105,8 +105,8 @@ Pill {
         id: clock
         anchors.fill: parent
     }
-    HeliumView {
-        id: helium
+    AddressView {
+        id: address
         anchors.fill: parent
     }
     VoiceView {
@@ -142,15 +142,15 @@ Pill {
             }
         }
         Connections {
-            target: HeliumService
+            target: Synergy
             function onProgressChanged() {
-                if (HeliumService.loading)
-                    progressRing.value = HeliumService.progress
+                if (Synergy.loading)
+                    progressRing.value = Synergy.progress
             }
             function onLoadingChanged() {
-                if (HeliumService.loading) {
+                if (Synergy.loading) {
                     progressRing.animate = false
-                    progressRing.value = HeliumService.progress
+                    progressRing.value = Synergy.progress
                     progressRing.animate = true
                 } else {
                     progressRing.value = 1
@@ -160,7 +160,7 @@ Pill {
         anchors.fill: parent
         radius: Theme.closedRadius
         visible: pill.showProgress && opacity > 0
-        opacity: HeliumService.active && HeliumService.loading ? 1 : 0
+        opacity: Synergy.active && Synergy.loading ? 1 : 0
         Behavior on opacity {
             NumberAnimation {
                 duration: 260

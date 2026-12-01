@@ -12,7 +12,7 @@ Item {
     readonly property string kind: IslandController.voiceKind
     readonly property string text: IslandController.voiceText
     readonly property bool listening: kind === "listen"
-    implicitWidth: Theme.islandHeliumWidth - 36
+    implicitWidth: Theme.islandAddressWidth - 36
     implicitHeight: 42
     opacity: active ? 1 : 0
     scale: active ? 1 : 0.92

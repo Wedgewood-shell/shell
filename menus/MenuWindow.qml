@@ -107,7 +107,7 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "island-launcher"
-    // The Helium address editor only asks for the keyboard (niri gives it when
+    // The address editor only asks for the keyboard (niri gives it when
     // the window maps), so a click on another window or a niri focus action
     // takes it away, and the editor then closes (see addressHadKeyboard).
     // The other menus keep it until they close.
@@ -187,7 +187,7 @@ PanelWindow {
             prepare()
     }
     Connections {
-        target: HeliumService
+        target: Synergy
         function onEditorRestart() {
             if (win.open && OverlayController.launcherMode === "address")
                 win.prepare()
@@ -335,7 +335,7 @@ PanelWindow {
                 id: header
                 x: 18
                 height: 42
-                // In place, the same metrics as the island's view (HeliumView), so the
+                // In place, the same metrics as the island's view (AddressView), so the
                 // text does not move or change when editing starts.
                 spacing: win.inPlace ? 10 : 12
                 opacity: (win.page && win.page.showHeader) ? win.switchFade : 0

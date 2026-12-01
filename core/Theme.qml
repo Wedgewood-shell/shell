@@ -74,7 +74,7 @@ Singleton {
         return [mix(background, c, 0.2), c, mix(c, text, 0.5)]
     }
     readonly property int islandBaseWidth: 300
-    readonly property int islandHeliumWidth: islandBaseWidth * 2
+    readonly property int islandAddressWidth: islandBaseWidth * 2
     readonly property int islandMediaWidth: 420
     readonly property int islandPromptWidth: 400
     // Between the island and a chip beside it (the collapsed media chip).

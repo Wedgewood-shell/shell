@@ -29,7 +29,7 @@ singleton HeliumService services/HeliumService.qml
 singleton IslandController core/IslandController.qml
 AddressMenu menus/AddressMenu.qml
 HoverFocus components/HoverFocus.qml
-HeliumView island/views/HeliumView.qml
+AddressView island/views/AddressView.qml
 MenuPage components/MenuPage.qml
 MenuWindow menus/MenuWindow.qml
 singleton NetworkService services/NetworkService.qml
@@ -78,3 +78,4 @@ RecBlink components/RecBlink.qml
 RecordingView island/views/RecordingView.qml
 RecordingChip bar/RecordingChip.qml
 MediaMenu menus/MediaMenu.qml
+singleton Synergy core/Synergy.qml

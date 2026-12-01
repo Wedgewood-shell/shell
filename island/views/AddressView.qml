@@ -2,13 +2,14 @@ import QtQuick
 import Quickshell
 import "../.."
 
-// Base state while a Helium window is focused: the address bar's URL.
+// Base state while a window of an app with the address capability (Synergy) is
+// focused: its address bar's URL.
 Item {
     id: view
-    property bool active: IslandController.islandMode === "helium"
-    implicitWidth: Theme.islandHeliumWidth - 36
+    property bool active: IslandController.islandMode === "address"
+    implicitWidth: Theme.islandAddressWidth - 36
     implicitHeight: 42
-    readonly property string url: HeliumService.url
+    readonly property string url: Synergy.url
     readonly property bool secure: url.startsWith("https://")
     opacity: active ? 1 : 0
     scale: active ? 1 : 0.92
@@ -28,7 +29,7 @@ Item {
         anchors.fill: parent
         enabled: view.active && !OverlayController.launcherOpen
         cursorShape: Qt.PointingHandCursor
-        onClicked: OverlayController.openLauncher("address")
+        onClicked: Synergy.openEditor()
     }
     IconLabel {
         id: lead

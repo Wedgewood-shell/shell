@@ -196,7 +196,7 @@ MenuPage {
             return
         }
         if (action === "here" && HeliumService.connected)
-            HeliumService.navigate(d.url)
+            HeliumService.navigate(HeliumService.lastId, d.url)
         else
             Quickshell.execDetached(["sh", "-c", "exec \"$HOME/.local/bin/helide\" \"$1\"", "sh", d.url])
         focusBrowser()

@@ -6,6 +6,7 @@ Requires a running Wayland session. Default smoke checks keep menus closed.
 mode activates devices, launches apps, captures media, or runs session/display actions.
 """
 from pathlib import Path
+import os
 import shutil
 import subprocess
 import tempfile
@@ -20,9 +21,13 @@ with tempfile.TemporaryDirectory(prefix="quickshell-check-") as directory:
     harness = (target / "tests" / (harness_name + ".qml")).read_text().replace('import ".."\n', '')
     (target / "shell.qml").write_text(harness)
     try:
+        # Keep the test instance off the running shell's sockets: it must not take over
+        # Helide's address bar or replace the shell's Synergy socket.
+        env = dict(os.environ, QS_HELIDE_SOCKET=str(Path(directory) / "no-helide.sock"),
+                   QS_SYNERGY_SOCKET=str(Path(directory) / "synergy.sock"))
         result = subprocess.run(
             ["quickshell", "--path", str(target), "--no-color"],
-            capture_output=True, text=True, timeout=15,
+            capture_output=True, text=True, timeout=15, env=env,
         )
     except subprocess.TimeoutExpired as error:
         raise SystemExit("Smoke check timed out") from error

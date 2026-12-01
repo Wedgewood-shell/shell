@@ -87,13 +87,11 @@ Scope {
 
     IpcHandler {
         target: "launcher"
-        // Ctrl+L: open the Helium address editor. Returns false when no Helium
-        // window is focused so the caller can pass the key through.
+        // Ctrl+L: open (or close) the address editor for the focused window of a
+        // Synergy address provider. Returns false when there is none, so the caller
+        // can pass the key through.
         function address(): bool {
-            if (!HeliumService.active && !(OverlayController.launcherOpen && OverlayController.launcherMode === "address"))
-                return false
-            OverlayController.openLauncher("address")
-            return true
+            return Synergy.toggleEditor()
         }
         function toggle(): void {
             OverlayController.openLauncher("apps")

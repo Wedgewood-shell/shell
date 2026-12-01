@@ -11,17 +11,17 @@ Singleton {
     // Base state: persists while its condition holds ("clock" is the default;
     // other base states override it). Ephemeral states (alerts, menus) are
     // timed / user-driven and fall back to the current base state.
-    // Follows Helium: while one of its windows has focus (or the address editor
-    // that took its focus is open) the island shows the address bar.
-    // A menu takes keyboard focus away from Helium, so while one is open (and
-    // briefly after, until focus returns) the base stays "helium" if Helium was
-    // the base when the menu opened.
-    property bool heliumHold: false
+    // Follows Synergy's address providers (Helide): while one of their windows has
+    // focus (or the address editor that took its focus is open) the island shows the
+    // address bar. A menu takes keyboard focus away from the app, so while one is open
+    // (and briefly after, until focus returns) the base stays "address" if it was the
+    // base when the menu opened.
+    property bool addressHold: false
     readonly property bool menuUp: OverlayController.launcherOpen
     onMenuUpChanged: {
         if (menuUp) {
             holdRelease.stop()
-            heliumHold = heliumHold || HeliumService.active
+            addressHold = addressHold || Synergy.active
         } else {
             holdRelease.restart()
         }
@@ -29,17 +29,17 @@ Singleton {
     Timer {
         id: holdRelease
         interval: 600
-        onTriggered: root.heliumHold = false
+        onTriggered: root.addressHold = false
     }
-    readonly property bool heliumBase: HeliumService.active || (OverlayController.launcherOpen && OverlayController.launcherMode === "address") || (heliumHold && HeliumService.lastFocusedId !== 0)
-    // Priority: the open media player (OverlayController.mediaFocus) > recording setup > Helium > fresh recording (first 5 s) > media (MPRIS)
+    readonly property bool addressBase: Synergy.active || Synergy.editorOpen || (addressHold && Synergy.hasTarget)
+    // Priority: the open media player (OverlayController.mediaFocus) > recording setup > address bar > fresh recording (first 5 s) > media (MPRIS)
     // > recording > clock. A base that loses to a higher one is shown collapsed beside
     // the island (bar/MediaChip.qml, bar/RecordingChip.qml).
     //
     // Every input to the base state, gathered in one object. The policy below reads
     // only these facts, never a service; tests replace the binding with fixed facts.
     property var facts: ({
-            "helium": heliumBase,
+            "address": addressBase,
             "media": MediaService.active,
             "recording": CaptureService.recording,
             "recSecs": CaptureService.recSecs,
@@ -52,8 +52,8 @@ Singleton {
             return "media"
         if (facts.recStarting)
             return "recording"
-        if (facts.helium)
-            return "helium"
+        if (facts.address)
+            return "address"
         if (recFresh)
             return "recording"
         if (facts.media)
