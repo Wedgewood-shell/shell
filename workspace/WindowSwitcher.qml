@@ -82,7 +82,9 @@ PanelWindow {
     readonly property real fullscreenBarHeight: topBar?.height ?? Theme.surfaceSize(Theme.topMargin + pillH, devicePixelRatio)
     readonly property real fullscreenSlideOffset: fullscreen ? topBar?.slideOffset ?? -fullscreenBarHeight : 0
     WlrLayershell.namespace: "window-switcher"
-    WlrLayershell.layer: fullscreen ? WlrLayer.Overlay : WlrLayer.Top
+    // Above the bar's compact background: surfaces on the same layer stack by map
+    // order, which changes when an output is hot-plugged.
+    WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     mask: Region {}
 
