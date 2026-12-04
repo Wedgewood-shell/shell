@@ -26,6 +26,8 @@ PanelWindow {
     readonly property bool fullscreen: FullscreenBar.coversBar(modelData.name, modelData.width, modelData.height)
     readonly property bool launcherHere: OverlayController.launcherMapped && OverlayController.launcherScreen === modelData.name
     property bool edgeRevealed: false
+    // Don't let the fullscreen edge strip steal pointer input from SUPERHOT.
+    readonly property bool edgeRevealBlocked: fullscreen && FullscreenBar.blocksEdgeReveal(modelData.name)
     readonly property bool shown: !fullscreen || edgeRevealed
     property real revealProgress: edgeRevealed ? 1 : 0
     Behavior on revealProgress {
@@ -36,6 +38,7 @@ PanelWindow {
     }
     readonly property real slideOffset: fullscreen ? -height * (1 - revealProgress) : 0
     onFullscreenChanged: if (!fullscreen) edgeRevealed = false
+    onEdgeRevealBlockedChanged: if (edgeRevealBlocked) edgeRevealed = false
     Component.onCompleted: FullscreenBar.setBar(modelData.name, bar)
     Component.onDestruction: if (modelData) FullscreenBar.setBar(modelData.name, null)
 
@@ -54,7 +57,7 @@ PanelWindow {
     WlrLayershell.layer: fullscreen ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     mask: Region {
-        item: bar.fullscreen && bar.launcherHere ? null : hitArea
+        item: bar.edgeRevealBlocked || (bar.fullscreen && bar.launcherHere) ? null : hitArea
     }
     Item {
         id: hitArea
@@ -64,7 +67,7 @@ PanelWindow {
         height: bar.fullscreen ? (bar.edgeRevealed ? bar.height : 2) : bar.stripH
         HoverHandler {
             id: edgeHover
-            enabled: bar.fullscreen && !bar.launcherHere
+            enabled: bar.fullscreen && !bar.edgeRevealBlocked && !bar.launcherHere
             blocking: false
             onHoveredChanged: if (hovered) bar.edgeRevealed = true
         }
