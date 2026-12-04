@@ -14,10 +14,6 @@ Singleton {
         return NiriService.windows[ws?.active_window_id]
     }
 
-    function blocksEdgeReveal(output) {
-        return activeWindow(output)?.app_id === "SUPERHOT.x86_64"
-    }
-
     function coversBar(output, width, height) {
         if (!Settings.revealBarInFullscreen || NiriService.overviewOpen)
             return false

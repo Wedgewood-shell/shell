@@ -26,8 +26,8 @@ PanelWindow {
     readonly property bool fullscreen: FullscreenBar.coversBar(modelData.name, modelData.width, modelData.height)
     readonly property bool launcherHere: OverlayController.launcherMapped && OverlayController.launcherScreen === modelData.name
     property bool edgeRevealed: false
-    // Don't let the fullscreen edge strip steal pointer input from SUPERHOT.
-    readonly property bool edgeRevealBlocked: fullscreen && FullscreenBar.blocksEdgeReveal(modelData.name)
+    // Let exclusive fullscreen windows keep pointer input at the top edge.
+    readonly property bool edgeRevealBlocked: fullscreen && FullscreenBar.activeWindow(modelData.name)?.is_exclusive === true
     readonly property bool shown: !fullscreen || edgeRevealed
     property real revealProgress: edgeRevealed ? 1 : 0
     Behavior on revealProgress {
