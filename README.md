@@ -336,7 +336,8 @@ its name); and FiraCode Nerd Font, which fontconfig falls back to for the icon
 glyphs. Changing numbers use tabular figures (`Theme.tabularFigures`).
 The hyprbeam menu needs `hyprbeamd` (socket-activated user unit) and the
 `hyprbeam` CLI with its `pipe` command in `~/.local/bin/`.
-Actions additionally use Kitty, pavucontrol, swaylock, systemctl, and these existing
+Actions additionally use Kitty, pavucontrol, the Wedgewood lock screen
+(`/usr/local/bin/wedgewood-lock`), systemctl, and these existing
 helpers in `~/.local/bin/`:
 
 - `wifi-scan`, `wifi-connect`

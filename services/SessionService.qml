@@ -28,7 +28,7 @@ Singleton {
         const cmds = {
             exit: "niri msg action quit",
             sleep: "systemctl suspend",
-            lock: "swaylock"
+            lock: "/usr/local/bin/wedgewood-lock"
         }
         if (cmds[act])
             Quickshell.execDetached(["sh", "-c", "sleep 0.45; exec " + cmds[act]]);
