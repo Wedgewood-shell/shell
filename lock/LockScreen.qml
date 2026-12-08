@@ -110,10 +110,13 @@ Item {
     // only the island copy shows, pixel for pixel as the bar draws it.
     Rectangle {
         id: card
-        x: screenRoot.lerp(screenRoot.x0, screenRoot.x1, screenRoot.p)
-        y: screenRoot.lerp(screenRoot.y0, screenRoot.y1, screenRoot.p)
-        width: Math.max(1, screenRoot.lerp(screenRoot.w0, screenRoot.w1, screenRoot.p))
-        height: Math.max(1, screenRoot.lerp(screenRoot.h0, screenRoot.h1, screenRoot.p))
+        // Edges on whole device pixels (a centred 372 px dialog lands on half pixels at
+        // 1.25 scale, which smears its 1 px border). The island end is already snapped.
+        readonly property real dpr: Window.window ? Window.window.devicePixelRatio : 1
+        x: Theme.px(screenRoot.lerp(screenRoot.x0, screenRoot.x1, screenRoot.p), dpr)
+        y: Theme.px(screenRoot.lerp(screenRoot.y0, screenRoot.y1, screenRoot.p), dpr)
+        width: Math.max(1, Theme.px(screenRoot.lerp(screenRoot.x0 + screenRoot.w0, screenRoot.x1 + screenRoot.w1, screenRoot.p), dpr) - x)
+        height: Math.max(1, Theme.px(screenRoot.lerp(screenRoot.y0 + screenRoot.h0, screenRoot.y1 + screenRoot.h1, screenRoot.p), dpr) - y)
         radius: screenRoot.lerp(screenRoot.r0, Theme.openRadius, screenRoot.pc)
         color: Theme.surface
         border.width: 0
