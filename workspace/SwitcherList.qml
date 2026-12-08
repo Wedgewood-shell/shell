@@ -34,7 +34,9 @@ PanelWindow {
     readonly property int rows: Math.min(maxRows, Math.max(1, count))
     readonly property real listH: pad * 2 + rows * rowH
     readonly property real boxW: Math.round(210 + (listW - 210) * p)
-    readonly property real boxH: Math.round(pillH + (listH - pillH) * p)
+    // Grow from the same drawn height as the resting switcher pill.
+    readonly property real closedH: pillH + (Theme.compactLength(pillH, devicePixelRatio) - pillH) * c
+    readonly property real boxH: closedH + (listH - closedH) * p
 
     BarModeFollower {
         id: mode

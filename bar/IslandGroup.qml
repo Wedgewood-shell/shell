@@ -29,8 +29,7 @@ Item {
     Component.onCompleted: if (interactive) OverlayController.setIslandOffset(group.screenName, centerOffset)
     width: island.width
     height: island.height
-    // Top-aligned (not centred) so every edge stays on a whole device pixel,
-    // also when compact (see Theme.compactLength).
+    // At the top of the floating strip; in compact mode keep its bottom edge flush.
     y: Theme.compactTopFor(height, island.dpr) * group.c
     transform: Scale {
         id: groupScale

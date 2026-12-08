@@ -20,6 +20,13 @@ ShellRoot {
         id: hud
         modelData: Quickshell.screens[0]
     }
+    IslandGroup {
+        id: islandGroup
+        screenName: test.outputName
+        interactive: false
+        dpr: hud.devicePixelRatio
+        c: hud.c
+    }
 
     function check(condition, message) {
         if (!condition)
@@ -153,6 +160,22 @@ ShellRoot {
                 case 6:
                     test.check(hud.e === 0, "switcher returns to the resting pill")
                     test.check(hud.pillWidthFor("x".repeat(300)) <= Math.ceil(Theme.windowTitleMaxWidth * hud.devicePixelRatio) / hud.devicePixelRatio, "resting window title is capped")
+                    const win = NiriService.windows[10]
+                    const layout = Object.assign({}, win.layout, {
+                        window_size: [hud.modelData.width, hud.modelData.height - Theme.compactBarHeight]
+                    })
+                    NiriService.windows = Object.assign({}, NiriService.windows, {
+                        10: Object.assign({}, win, { is_focused: true, layout: layout })
+                    })
+                    later(Theme.compactDuration + 100)
+                    break
+                case 7:
+                    test.check(hud.c === 1, "full-width window activates compact geometry")
+                    const stage = hud.contentItem.children.find(item => item.transform.length > 0)
+                    const hudBottom = stage.mapToItem(hud.contentItem, 0, hud.pillH).y
+                    test.check(Math.abs(hudBottom - Theme.compactBarHeight) < 0.001, "compact switcher pill is flush with the bar bottom")
+                    const islandBottom = islandGroup.visualTop + islandGroup.visualHeight
+                    test.check(Math.abs(islandBottom - Theme.compactBarHeight) < 0.001, "compact island is flush with the bar bottom")
                     console.log("TRANSITIONS PASS: " + test.assertions + " assertions")
                     Qt.quit()
                 }

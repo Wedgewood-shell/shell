@@ -201,9 +201,9 @@ Singleton {
     function compactLengthEven(v, dpr) {
         return pxEven(v * compactScale, dpr)
     }
-    // Top of a compact pill of (unscaled) height h, centred in the strip.
+    // Top of a compact pill of (unscaled) height h, flush with the strip bottom.
     function compactTopFor(h, dpr) {
-        return px((compactBarHeight - compactLength(h, dpr)) / 2, dpr)
+        return compactBarHeight - compactLength(h, dpr)
     }
     // Square corners: terminal boxes. (The morph code still interpolates radii.)
     readonly property int closedRadius: 0
