@@ -14,7 +14,9 @@ Singleton {
     function runSession(act) {
         const power = {
             shutdown: ["systemctl", "poweroff"],
-            restart: ["systemctl", "reboot"],
+            // kexec into the running kernel via the root-owned helper
+            // (scripts/kexec-reboot.sh); plain reboot if it is unavailable.
+            restart: ["sh", "-c", "sudo -n /usr/local/bin/wedgewood-kexec || systemctl reboot"],
             firmware: ["systemctl", "reboot", "--firmware-setup"]
         }
         if (power[act]) {
