@@ -183,6 +183,10 @@ PanelWindow {
     onPageChanged: if (open)
         prepare()
     onOpenChanged: {
+        // Closing, the spin lands with the collapse: the menu hands over to the bar's
+        // island (which sits at rest) as soon as the morph ends, which would cut off a
+        // longer spin mid-way.
+        pillFrame.sweepDuration = open ? Theme.morphDuration + 350 : win.closeDuration
         pillFrame.sweep(open ? 1 : -1)
         hoverSeen = false
         addressHadKeyboard = open && keyboardActive

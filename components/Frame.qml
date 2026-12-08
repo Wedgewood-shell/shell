@@ -39,8 +39,8 @@ Rectangle {
     function sweep(dir) {
         if (!corners)
             return
-        // A reversal restarts the spin the other way.
         const d = dir === -1 ? -1 : 1
+        // A reversal restarts the spin the other way.
         if (sweepAnimation.running && d !== direction)
             sweepAnimation.stop()
         direction = d
