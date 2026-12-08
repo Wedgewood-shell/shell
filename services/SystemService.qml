@@ -12,12 +12,12 @@ Singleton {
     property real tempC: 0
     property int memUsage: 0
     // The bar only shows a stat while it is notable. Temperature has hysteresis
-    // (appears above 65 degrees, hides again below 55); CPU and memory are plain thresholds.
+    // (appears above 70 degrees, hides again below 55); CPU and memory are plain thresholds.
     readonly property bool showCpu: cpuUsage > 70
     readonly property bool showMem: memUsage > 90
     property bool showTemp: false
     onTempCChanged: {
-        if (tempC > 65)
+        if (tempC > 70)
             showTemp = true
         else if (tempC < 55)
             showTemp = false
