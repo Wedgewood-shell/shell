@@ -86,3 +86,6 @@ IslandGroup bar/IslandGroup.qml
 singleton LockController core/LockController.qml
 LockScreen lock/LockScreen.qml
 HandoffWindow lock/HandoffWindow.qml
+singleton NotificationService services/NotificationService.qml
+NotificationCard notifications/NotificationCard.qml
+NotificationPopups notifications/NotificationPopups.qml

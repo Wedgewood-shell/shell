@@ -19,6 +19,8 @@ ShellRoot {
             console.error("Shell lock unavailable, using the standalone lock screen:", component.errorString());
     }
     MenuWindow {}
+    // Notification server and popups (replaces mako).
+    NotificationPopups {}
     Variants {
         model: Quickshell.screens
         Bar {}

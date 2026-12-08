@@ -14,6 +14,7 @@ workspace HUD, IPC endpoints, and event wiring. It contains no feature logic.
 | `island/` | Compact island and individual animated alert views |
 | `menus/` | Feature-specific models, actions, navigation, and custom content |
 | `workspace/` | Workspace map and HUD presentation/animations |
+| `notifications/` | Notification popups (Quickshell is the notification server; `services/NotificationService.qml`) |
 | `lock/` | The session lock: the island morphing into the unlock dialog, and the unlock handoff |
 | `scripts/` | Network event helper, window screenshot flattening, native build and smoke-check runner |
 | `native/` | Live window-preview QML plugin (PipeWire) |
@@ -138,6 +139,23 @@ xvfb-run -a -s '-screen 0 1280x900x24 +extension GLX' \
     env WEDGEWOOD_NESTED_TEST=1 NIRI_TEST_BIN=~/Projects/niri/target/release/niri \
     python3 tests/lock_nested.py
 ```
+
+## Notifications
+
+Quickshell is the desktop's notification server (`org.freedesktop.Notifications`,
+`services/NotificationService.qml`); mako is no longer used. Popups stack in the top-right
+corner below the bar, newest on top, on the output with the focused workspace
+(`notifications/`), at most four at a time. Each card shows the app, summary, body
+(markup), an image, a progress hint (`value`) as a character meter, and action buttons.
+Clicking a card runs its default action (or dismisses it); `[×]` dismisses it; hovering
+pauses its timeout. Every notification shows for 5 s whatever the app asked (critical
+ones stay until dismissed). Bluetooth connect/disconnect notifications from blueman are
+dropped: the island shows those.
+
+A card pops in with its corner brackets travelling round clockwise (`Frame.sweep`) and
+leaves (timed out, dismissed, or closed by its app) with them travelling back
+anticlockwise while it fades; its row is removed, and the server told, only once that
+has finished.
 
 ## State and event flow
 
