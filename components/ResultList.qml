@@ -20,10 +20,15 @@ ListView {
     highlightMoveDuration: 120
     highlightMoveVelocity: -1
     // Terminal cursor: a tinted bar with a solid edge (left in lists, round tiles).
+    // Tiles: a box with corner brackets, like the menu's own Frame.
     highlight: Rectangle {
         color: Theme.alpha(Theme.highlight, 0.14)
-        border.width: list.tileMode ? 1 : 0
-        border.color: Theme.highlight
+        Frame {
+            visible: list.tileMode
+            border.color: Theme.alpha(Theme.highlight, 0.45)
+            cornerColor: Theme.highlight
+            cornerLength: 10
+        }
         Rectangle {
             visible: !list.tileMode
             width: 2

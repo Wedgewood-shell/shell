@@ -18,7 +18,14 @@ Rectangle {
     implicitHeight: 74
     color: lit ? Theme.alpha(Theme.highlight, 0.14) : active ? Theme.alpha(Theme.highlight, 0.08) : Theme.alpha(Theme.raised, 0.6)
     border.width: 1
-    border.color: focused ? Theme.highlight : lit ? Theme.border : Theme.borderSubtle
+    border.color: focused ? Theme.alpha(Theme.highlight, 0.45) : lit ? Theme.border : Theme.borderSubtle
+    // Focus: corner brackets, like the menu's own Frame.
+    Frame {
+        visible: btn.focused
+        border.width: 0
+        cornerColor: Theme.highlight
+        cornerLength: 10
+    }
     Behavior on color {
         ColorAnimation {
             duration: 100

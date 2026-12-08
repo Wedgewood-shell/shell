@@ -79,8 +79,10 @@ Item {
     Component.onCompleted: refresh()
     ResultList {
         id: list
-        x: page.tiles ? (parent.width - page.tilesWidth) / 2 : 8
-        y: page.tiles ? page.tileY : page.listY
+        // On whole device pixels, or the highlight's 1px edges smear (or vanish).
+        readonly property real dpr: Window.window ? Window.window.devicePixelRatio : 1
+        x: Theme.px(page.tiles ? (parent.width - page.tilesWidth) / 2 : 8, dpr)
+        y: Theme.px(page.tiles ? page.tileY : page.listY, dpr)
         width: page.tiles ? page.tilesWidth : parent.width - 16
         height: page.tiles ? 104 : Math.min(page.results.length, page.maxRows) * 46
         visible: page.showResults

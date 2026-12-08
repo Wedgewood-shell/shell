@@ -64,7 +64,13 @@ MenuPage {
                 radius: 0
                 color: Qt.rgba(tint.r, tint.g, tint.b, selected ? 0.30 : 0.10)
                 border.width: 1
-                border.color: Qt.rgba(tint.r, tint.g, tint.b, selected ? 0.95 : 0.35)
+                border.color: Qt.rgba(tint.r, tint.g, tint.b, selected ? 0.5 : 0.35)
+                Frame {
+                    visible: modeButton.selected
+                    border.width: 0
+                    cornerColor: modeButton.tint
+                    cornerLength: 10
+                }
                 Behavior on color {
                     ColorAnimation {
                         duration: 150
