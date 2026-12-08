@@ -14,6 +14,7 @@ Singleton {
 
     readonly property string providerId: "helide"
     readonly property string name: "Helide"
+    readonly property string appId: "helide"
     // QS_HELIDE_SOCKET overrides the path (the test harness points it nowhere, so a
     // test instance never takes the address bar over from the running shell).
     readonly property string socketPath: Quickshell.env("QS_HELIDE_SOCKET") || ((Quickshell.env("XDG_RUNTIME_DIR") || "/run/user/1000") + "/helide-address-bar.sock")

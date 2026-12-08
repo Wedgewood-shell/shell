@@ -8,7 +8,7 @@ import "../.."
 // chip's: 0 = island, 1 = the art alone, filling a square pill edge to edge.
 Item {
     id: view
-    property bool active: IslandController.islandMode === "media"
+    required property bool active
     property real collapse: 0
     // Off while the expanded player morphs the art and title out of these (MediaMenu).
     property bool heroVisible: true

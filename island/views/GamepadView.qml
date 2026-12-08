@@ -6,7 +6,7 @@ import "../.."
 // (IslandController.gamepadAction): left/right move the highlight, A picks, B dismisses.
 Item {
     id: view
-    property bool active: IslandController.islandMode === "gamepad"
+    required property bool active
     readonly property int choice: IslandController.gamepadChoice
     implicitWidth: Theme.islandPromptWidth
     implicitHeight: 42

@@ -6,7 +6,7 @@ import "../.."
 // the recorder starts, then a blinking dot, "Recording" and the elapsed time.
 Item {
     id: view
-    property bool active: IslandController.islandMode === "recording"
+    required property bool active
     implicitWidth: Theme.islandBaseWidth - 36
     implicitHeight: 42
     opacity: active ? 1 : 0

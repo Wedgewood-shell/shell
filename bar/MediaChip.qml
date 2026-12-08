@@ -12,6 +12,7 @@ import ".."
 // Lives in the island's coordinate space: x = 0 is the island's left edge.
 Item {
     id: chip
+    required property IslandState islandState
     property real dpr: 1
     // The island's current (animating) width, so the pill follows it exactly.
     property real islandWidth: Theme.islandMediaWidth
@@ -21,7 +22,7 @@ Item {
     property real covered: 0
     // The open menu's left edge (Infinity without one): the chip moves left out of its way.
     property real menuLeft: Infinity
-    property real collapse: IslandController.mediaChip ? 1 : 0
+    property real collapse: islandState.mediaChip ? 1 : 0
     Behavior on collapse {
         NumberAnimation {
             duration: 420
@@ -31,7 +32,8 @@ Item {
     // Shown as the island's media view, or as the chip; hidden while an alert or
     // the voice view has the island (they would be covered otherwise).
     // (Also while the expanded player is open, even with the media idle.)
-    readonly property bool shown: (MediaService.active || (IslandController.facts.mediaFocus && MediaService.player !== null)) && (IslandController.mediaChip || IslandController.islandMode === "media")
+    readonly property bool shown: (islandState.facts.media || (islandState.facts.mediaFocus && MediaService.player !== null))
+        && (islandState.mediaChip || islandState.islandMode === "media")
 
     readonly property real chipSize: Theme.px(Theme.barHeight, dpr)
     // Width plus gap this chip takes beside the island (follows the collapse).

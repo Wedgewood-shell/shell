@@ -13,9 +13,9 @@ import ".."
 //   providerId: string               unique ("helide", "socket:1")
 //   name: string                     app name, for display
 //   connected: bool
+//   appId: string                     niri app id, for per-output window matching
 //   windows: { [window id]: { url, title, loading, progress, tab } }
 //   focusedId                        the window with focus, 0 when none
-//   lastId                           the window that last had focus, 0 when none
 //   signal editorRequested(window)   the app wants the shell's editor (Ctrl+L, new tab)
 //   signal suggestionsReady(requestId, items)
 //   navigate(window, text), complete(window, requestId, text),
@@ -23,8 +23,8 @@ import ".."
 // Built in: HeliumService (Helide's own socket). Other apps connect to `socketPath`
 // (SynergyConnection.qml has the wire protocol). Tests register objects directly.
 //
-// The island follows the provider whose window has focus (else the last one). The
-// editor is bound to the provider and window it opened for: it keeps sending there
+// Each island follows its output's active window. The editor is bound to the
+// provider and window it opened for: it keeps sending there
 // while it has the keyboard, and closes when that window, its tab or its provider
 // goes away. It is never retargeted to another app.
 Singleton {
@@ -70,8 +70,6 @@ Singleton {
         next.splice(i, 1)
         providers = next
         lost(p)
-        if (lastProvider === p)
-            lastProvider = null
     }
     Component.onCompleted: register(HeliumService)
 
@@ -90,22 +88,94 @@ Singleton {
         }
     }
 
-    // ---- what the island shows ----
-    readonly property var focusedProvider: providers.find(p => p.connected && p.focusedId) || null
-    property var lastProvider: null
-    onFocusedProviderChanged: if (focusedProvider)
-        lastProvider = focusedProvider
-    readonly property var currentProvider: focusedProvider || (lastProvider && lastProvider.connected ? lastProvider : null)
-    readonly property var currentWindow: currentProvider ? (currentProvider.focusedId || currentProvider.lastId) : 0
-    readonly property var current: currentProvider && currentWindow ? currentProvider.windows[currentWindow] || null : null
-    // A window of an address provider has focus.
-    readonly property bool active: focusedProvider !== null
-    readonly property bool hasTarget: current !== null
-    readonly property string url: current ? current.url || "" : ""
-    readonly property string title: current ? current.title || "" : ""
-    readonly property var focusedState: focusedProvider ? focusedProvider.windows[focusedProvider.focusedId] || null : null
-    readonly property bool loading: focusedState ? !!focusedState.loading : false
-    readonly property real progress: focusedState ? focusedState.progress || 0 : 0
+    // ---- what each island shows ----
+    readonly property var focusedProvider: providers.find(p => p.connected && p.focusedId && p.appId && p.appId === NiriService.focusedAppId)
+        || providers.find(p => p.connected && p.focusedId && !p.appId) || null
+
+    // Synergy IDs and niri IDs are different. Learn pairs when both sides agree
+    // on focus; keep those pairs when a window moves or loses keyboard focus.
+    property var windowLinks: ({}) // providerId -> { niri ID: provider window ID }
+    readonly property string focusPair: focusedProvider?.appId && focusedProvider.appId === NiriService.focusedAppId
+        ? JSON.stringify([focusedProvider.providerId, focusedProvider.focusedId, NiriService.focusedWindowId]) : ""
+    onFocusPairChanged: {
+        // The two streams may report the same focus change in either order.
+        if (focusPair)
+            settleFocus.restart()
+        else
+            settleFocus.stop()
+    }
+    Timer {
+        id: settleFocus
+        interval: 100
+        onTriggered: root.rememberFocus()
+    }
+    function knownWindows(p) {
+        const known = {}
+        for (const [id, w] of Object.entries(windowLinks[p.providerId] || {})) {
+            if (NiriService.windows[id]?.app_id === p.appId && p.windows[w])
+                known[id] = w
+        }
+        return known
+    }
+    function rememberFocus() {
+        const p = focusedProvider, id = NiriService.focusedWindowId
+        if (!focusPair || id === null || !p.windows[p.focusedId])
+            return
+        const known = knownWindows(p)
+        // A conflicting claim is usually the other stream catching up.
+        if (known[id] !== undefined || Object.values(known).includes(p.focusedId))
+            return
+        known[id] = p.focusedId
+        windowLinks = Object.assign({}, windowLinks, { [p.providerId]: known })
+    }
+    function forgetWindows(p) {
+        if (!(p.providerId in windowLinks))
+            return
+        const next = Object.assign({}, windowLinks)
+        delete next[p.providerId]
+        windowLinks = next
+    }
+    function target(p, w) {
+        const state = p?.connected && p.windows[w]
+        return state ? { provider: p, window: w, state: state } : null
+    }
+    function windowMatches(p) {
+        const matched = knownWindows(p)
+        // A single unmatched window on each side can be identified even on
+        // startup with another display focused. Never guess among several.
+        const unmatched = Object.values(NiriService.windows).filter(w => w.app_id === p.appId && matched[w.id] === undefined)
+        const used = Object.values(matched).map(String)
+        const remaining = Object.keys(p.windows).filter(w => !used.includes(w))
+        if (unmatched.length === 1 && remaining.length === 1
+            && !providers.some(other => other !== p && other.connected && other.appId === p.appId))
+            matched[unmatched[0].id] = p.windows[remaining[0]].id ?? p.windows[remaining[0]].window ?? remaining[0]
+        return matched
+    }
+    function addressFor(output) {
+        if (!output)
+            return null
+        const win = NiriService.activeWindow(output)
+        if (!win)
+            return null
+        for (const p of providers) {
+            if (p.connected && p.appId && p.appId === win.app_id) {
+                const matched = target(p, windowMatches(p)[win.id])
+                if (matched)
+                    return matched
+            }
+        }
+        // Older socket clients without an app ID can only report global focus.
+        return win.is_focused && focusedProvider && !focusedProvider.appId
+            ? target(focusedProvider, focusedProvider.focusedId) : null
+    }
+    function outputFor(p, w) {
+        if (p.appId) {
+            const match = Object.entries(windowMatches(p)).find(([id, window]) => window === w)
+            if (match)
+                return NiriService.workspaces[NiriService.windows[match[0]]?.workspace_id]?.output || ""
+        }
+        return p.focusedId === w && (!p.appId || p.appId === NiriService.focusedAppId) ? NiriService.focusedOutput : ""
+    }
 
     // ---- the address editor ----
     readonly property bool editorOpen: OverlayController.launcherOpen && OverlayController.launcherMode === "address"
@@ -119,7 +189,7 @@ Singleton {
     signal editorRestart
 
     function setTarget(p, w) {
-        if (editorProvider && editorProvider !== p && editorOpen)
+        if (editorProvider && (editorProvider !== p || editorWindow !== w) && editorOpen)
             editorProvider.setEditorOpen(editorWindow, false)
         editorProvider = p
         editorWindow = w
@@ -143,24 +213,20 @@ Singleton {
             OverlayController.launcherOpen = false
             return true
         }
-        if (!active)
+        const output = NiriService.focusedOutput
+        const address = addressFor(output)
+        return openEditor(address || (focusedProvider && target(focusedProvider, focusedProvider.focusedId)), output)
+    }
+    function openEditor(address, output) {
+        if (editorOpen || !address || !output)
             return false
-        setTarget(focusedProvider, focusedProvider.focusedId)
-        OverlayController.openLauncher("address")
+        setTarget(address.provider, address.window)
+        OverlayController.openLauncher("address", output)
         return true
     }
-    function openEditor() {
-        if (!editorOpen && currentProvider) {
-            setTarget(currentProvider, currentWindow)
-            OverlayController.openLauncher("address")
-        }
-    }
     onEditorOpenChanged: {
-        if (!editorProvider) {
-            if (editorOpen && currentProvider)
-                setTarget(currentProvider, currentWindow)
+        if (!editorProvider)
             return
-        }
         editorProvider.setEditorOpen(editorWindow, editorOpen)
         if (!editorOpen)
             tabChanged.stop()
@@ -176,11 +242,19 @@ Singleton {
             editorRestart()
             return
         }
-        setTarget(p, w)
-        if (editorOpen)
-            editorRestart()
-        else
-            OverlayController.openLauncher("address")
+        const output = outputFor(p, w)
+        if (!output)
+            return
+        if (editorOpen) {
+            if (OverlayController.launcherScreen !== output)
+                closeEditor()
+            else {
+                setTarget(p, w)
+                editorRestart()
+                return
+            }
+        }
+        openEditor(target(p, w), output)
     }
     function windowsChangedFor(p) {
         if (p !== editorProvider || !editorOpen)
@@ -203,6 +277,7 @@ Singleton {
         onTriggered: root.closeEditor()
     }
     function lost(p) {
+        forgetWindows(p)
         if (p !== editorProvider)
             return
         closeEditor()

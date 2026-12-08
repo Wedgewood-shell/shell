@@ -10,8 +10,7 @@ Singleton {
     property var bars: ({})
 
     function activeWindow(output) {
-        const ws = NiriService.wsOnOutput(output).find(w => w.is_active)
-        return NiriService.windows[ws?.active_window_id]
+        return NiriService.activeWindow(output)
     }
 
     function coversBar(output, width, height) {

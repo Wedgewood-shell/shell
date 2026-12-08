@@ -15,6 +15,11 @@ Item {
     property bool interactive: true
     // Expose the island itself (e.g. for its clock).
     readonly property alias island: island
+    readonly property alias islandState: presentation
+    IslandState {
+        id: presentation
+        output: group.screenName
+    }
     // The island as drawn (after the compact scale), relative to this item's x and parent.
     readonly property real visualWidth: island.width * groupScale.xScale
     readonly property real visualHeight: island.height * groupScale.yScale
@@ -57,13 +62,14 @@ Item {
 
     Island {
         id: island
+        islandState: presentation
         dpr: group.dpr
         showMedia: false    // the media pill below draws it
         opacity: 1 - group.covered
         // Hovering the media island expands it into the player.
         HoverHandler {
             id: islandHover
-            enabled: group.interactive && IslandController.islandMode === "media"
+            enabled: group.interactive && presentation.islandMode === "media"
         }
         onImplicitWidthChanged: if (group.interactive) OverlayController.setIslandWidth(group.screenName, implicitWidth)
         Component.onCompleted: if (group.interactive) OverlayController.setIslandWidth(group.screenName, implicitWidth)
@@ -74,16 +80,18 @@ Item {
         id: recChip
         dpr: island.dpr
         islandWidth: island.width
+        shown: presentation.recordingChip
         menuRight: group.menuRight
     }
     MediaChip {
         id: mediaChip
+        islandState: presentation
         dpr: island.dpr
         islandWidth: island.width
         covered: group.covered
         HoverHandler {
             id: chipHover
-            enabled: group.interactive && IslandController.mediaChip
+            enabled: group.interactive && presentation.mediaChip
         }
     }
     Timer {

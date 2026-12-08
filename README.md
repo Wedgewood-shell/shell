@@ -161,12 +161,13 @@ has finished.
 
 - Services expose system state and emit events. They do not open UI windows.
 - `Integration.qml` connects service events to presentation controllers.
-- `IslandController` decides what the island shows, in one read-only binding
-  (`islandMode`). Handlers never assign it; they update facts or interrupt state:
-  `facts` (the base-state inputs), the current alert, voice, and the controller
-  prompt. Priority: alert > voice > controller prompt > base state, regardless of
-  the order events arrive in; when one ends, whatever is pending under it shows.
-  The latest alert replaces the previous one and restarts the 2.2-second timeout.
+- Each bar has an `IslandState` for its own output. The active window determines
+  its address view, even when another output has keyboard focus. Shared media,
+  recording and transient status are shown only on the focused output; open menus
+  morph from the island on their own output. `IslandController` holds the shared
+  interrupt data and timers. Priority: alert > voice > controller prompt > base
+  state. When an interrupt ends, whatever is pending under it shows. The latest
+  alert replaces the previous one and restarts the 2.2-second timeout.
 - `OverlayController` owns menu mode, output selection, open/closing state,
   per-output island widths and offsets (the menu morphs from the island where it
   sits, off centre while chips are beside it), and requests that an existing workspace HUD dismiss.
@@ -194,11 +195,14 @@ a `hello` with its capabilities (and its niri `app_id`, so its focus claims are 
 believed while niri focuses it), its windows' state, editor requests and completion
 replies. `scripts/synergy-demo.py` is a stand-in browser to try it with.
 
-The island follows the provider whose window has focus. The editor is bound to the
-provider and window it opened for: it keeps sending there while it has the keyboard,
-ignores late or foreign completion replies, and closes when that window, its tab or
-the app goes away. It is never retargeted to another app. The smoke checks cover
-this with two fake providers and a real socket client.
+The island follows the address provider for the active window on that display.
+Synergy pairs provider windows with niri windows by app ID and observed focus;
+when there is only one unmatched window on each side, no focus is needed. If
+several windows are still ambiguous after a shell restart, focus them to identify
+which is which. Clients without an `app_id` can only show their address while
+focused. The editor opens on the target window's display and stays bound to that
+provider and window: it ignores late or foreign completion replies and closes
+when that window, its tab or the app goes away.
 
 ## Workspace HUD navigation
 
@@ -298,11 +302,11 @@ horizontal action tiles.
    its width in the mode selection there.
 4. Emit a signal from its service and route it in `Integration.qml` using
    `IslandController.show("example")`. Keep transient payloads in the controller.
-   Never assign `IslandController.islandMode`; it is derived.
+   Never assign `IslandState.islandMode`; it is derived.
 
 ### Add a base state
 
-1. Add its input to `IslandController.facts`, and its place in the priority order
+1. Add its input to `IslandState.facts`, and its place in the priority order
    to `baseMode`.
 2. Add a view as for an alert (active when `islandMode` is its name).
 3. Add scenarios to `baseChecks()` in `tests/smoke.qml`, including how it ranks

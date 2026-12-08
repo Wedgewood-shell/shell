@@ -287,6 +287,7 @@ PanelWindow {
             color: MediaService.playing ? Theme.highlight : Theme.alpha(Theme.highlight, 0.4)
         }
         Island {
+            islandState: IslandState { output: win.screen?.name || "" }
             // The media player morphs the island's album art and title itself (MediaMenu).
             mediaHeroes: win.shownMode !== "media"
             showProgress: false

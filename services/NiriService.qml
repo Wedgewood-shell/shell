@@ -22,6 +22,14 @@ Singleton {
         return -1
     }
 
+    readonly property string focusedOutput: workspaces[focusedWs]?.output || ""
+    readonly property var focusedWindowId: Object.values(windows).find(w => w.is_focused)?.id ?? null
+
+    function activeWindow(output) {
+        const ws = Object.values(workspaces).find(w => w.output === output && w.is_active)
+        return windows[ws?.active_window_id]
+    }
+
     Process {
         id: eventStream
         running: root.live

@@ -9,7 +9,7 @@ Item {
     id: chip
     property real dpr: 1
     property real islandWidth: Theme.islandBaseWidth
-    readonly property bool shown: IslandController.recordingChip
+    required property bool shown
     // Width plus gap this chip takes beside the island (0 while hidden).
     property real slot: shown ? width + Theme.chipGap : 0
     Behavior on slot {

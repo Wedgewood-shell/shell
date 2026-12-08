@@ -8,7 +8,7 @@ import "../.."
 //   final  - last transcript / notice, shown briefly
 Item {
     id: view
-    property bool active: IslandController.islandMode === "voice"
+    required property bool active
     readonly property string kind: IslandController.voiceKind
     readonly property string text: IslandController.voiceText
     readonly property bool listening: kind === "listen"

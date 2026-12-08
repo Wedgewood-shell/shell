@@ -4,7 +4,7 @@ import "../.."
 
 Item {
     id: view
-    property bool active: IslandController.islandMode === "clock"
+    required property bool active
     implicitWidth: Theme.islandBaseWidth - 36
     implicitHeight: 42
     Text {

@@ -7,6 +7,7 @@ PanelWindow {
     id: bar
     required property var modelData
     screen: modelData
+    readonly property alias islandState: islandGroup.islandState
 
     // Compact while an expanded full-width window reaches under the bar: the floating
     // pills become a flush, full-width strip with a background, and modules shrink.
@@ -166,7 +167,7 @@ PanelWindow {
             // Date/time, shown here while a non-clock base state owns the island.
             Item {
                 id: clockSlot
-                readonly property bool shown: IslandController.clockInBar
+                readonly property bool shown: bar.islandState.clockInBar
                 property real p: shown ? 1 : 0
                 Behavior on p {
                     NumberAnimation {

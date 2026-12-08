@@ -1,78 +1,13 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import ".."
 
 Singleton {
     id: root
     property string hotEdge: ""
     property int hotEdgePhase: 0
-    // Base state: persists while its condition holds ("clock" is the default;
-    // other base states override it). Ephemeral states (alerts, menus) are
-    // timed / user-driven and fall back to the current base state.
-    // Follows Synergy's address providers (Helide): while one of their windows has
-    // focus (or the address editor that took its focus is open) the island shows the
-    // address bar. A menu takes keyboard focus away from the app, so while one is open
-    // (and briefly after, until focus returns) the base stays "address" if it was the
-    // base when the menu opened.
-    property bool addressHold: false
-    readonly property bool menuUp: OverlayController.launcherOpen
-    onMenuUpChanged: {
-        if (menuUp) {
-            holdRelease.stop()
-            addressHold = addressHold || Synergy.active
-        } else {
-            holdRelease.restart()
-        }
-    }
-    Timer {
-        id: holdRelease
-        interval: 600
-        onTriggered: root.addressHold = false
-    }
-    readonly property bool addressBase: Synergy.active || Synergy.editorOpen || (addressHold && Synergy.hasTarget)
-    // Priority: the open media player (OverlayController.mediaFocus) > recording setup > address bar > fresh recording (first 5 s) > media (MPRIS)
-    // > recording > clock. A base that loses to a higher one is shown collapsed beside
-    // the island (bar/MediaChip.qml, bar/RecordingChip.qml).
-    //
-    // Every input to the base state, gathered in one object. The policy below reads
-    // only these facts, never a service; tests replace the binding with fixed facts.
-    property var facts: ({
-            "address": addressBase,
-            "media": MediaService.active,
-            "recording": CaptureService.recording,
-            "recSecs": CaptureService.recSecs,
-            "recStarting": CaptureService.starting,
-            "mediaFocus": OverlayController.mediaFocus
-        })
-    readonly property bool recFresh: facts.recording && facts.recSecs < 5
-    readonly property string baseMode: {
-        if (facts.mediaFocus)
-            return "media"
-        if (facts.recStarting)
-            return "recording"
-        if (facts.address)
-            return "address"
-        if (recFresh)
-            return "recording"
-        if (facts.media)
-            return "media"
-        return facts.recording ? "recording" : "clock"
-    }
-    readonly property bool mediaChip: facts.media && baseMode !== "media"
-    readonly property bool recordingChip: facts.recording && baseMode !== "recording"
-    // When the island shows something other than the clock as its base,
-    // the date/time moves into the bar's right module.
-    readonly property bool clockInBar: baseMode !== "clock"
-
-    // What the island shows: the one decision point. Handlers only change the facts
-    // above and the interrupt state below (alert, voice, controller prompt); nothing
-    // assigns the result, so it never depends on the order events arrive in.
-    // Priority: alert > voice > controller prompt > base. A lower state that is
-    // still pending shows again when the higher one ends.
-    readonly property string islandMode: alert !== "" ? alert : voiceActive ? "voice" : gamepadPrompt ? "gamepad" : baseMode
-
+    // Shared interrupt data and timers; IslandState decides where to show them.
     // Short alerts (volume, battery, ...): the latest replaces the previous one and
     // restarts the timeout.
     property string alert: ""

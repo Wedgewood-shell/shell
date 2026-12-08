@@ -27,6 +27,7 @@ IpcEndpoints core/IpcEndpoints.qml
 Island island/Island.qml
 singleton HeliumService services/HeliumService.qml
 singleton IslandController core/IslandController.qml
+IslandState core/IslandState.qml
 AddressMenu menus/AddressMenu.qml
 HoverFocus components/HoverFocus.qml
 AddressView island/views/AddressView.qml

@@ -10,13 +10,15 @@ import "../.."
 Item {
     id: view
     readonly property var kinds: ["volume", "battery", "bluetooth", "brightness", "network"]
-    readonly property bool active: kinds.includes(IslandController.islandMode)
+    required property string mode
+    readonly property bool active: kinds.includes(mode)
     // The last alert shown, so the content stays put while the view fades out.
     property string kind: "volume"
     Binding {
         target: view
         property: "kind"
-        value: IslandController.islandMode
+        value: view.mode
+        restoreMode: Binding.RestoreNone
         when: view.active
     }
     opacity: active ? 1 : 0

@@ -4,6 +4,11 @@ import ".."
 
 Pill {
     id: pill
+    required property IslandState islandState
+    readonly property string mode: islandState.islandMode
+    // Sweep clockwise for a new mode and anticlockwise when settling back to the clock.
+    onModeChanged: if (islandFrame && framed && visible && opacity > 0)
+        islandFrame.sweep(mode === "clock" ? -1 : 1)
     // Page-load progress traced around the island's perimeter.
     property bool showProgress: true
     // Draw the island's border (off when hosted inside a pill that has its own).
@@ -23,15 +28,6 @@ Pill {
         visible: pill.framed
         border.color: pill.accent
     }
-    // A new state (an alert, the address bar, media, a prompt) spins the brackets
-    // clockwise; settling back to the clock spins them anticlockwise.
-    Connections {
-        target: IslandController
-        function onIslandModeChanged() {
-            if (pill.framed && pill.visible && pill.opacity > 0)
-                islandFrame.sweep(IslandController.islandMode === "clock" ? -1 : 1)
-        }
-    }
     // Trace just the active side of the island. A dimmer glow shows the grace period.
     Canvas {
         id: edgeGlow
@@ -39,7 +35,7 @@ Pill {
         z: 102
         readonly property string edge: IslandController.hotEdge
         opacity: {
-            switch (IslandController.hotEdgePhase) {
+            switch (pill.islandState.focused ? IslandController.hotEdgePhase : 0) {
             case 1: return 1
             case 2: return 0.45
             case 3: return 0.30
@@ -88,7 +84,7 @@ Pill {
     readonly property real baseWidth: {
         if (alert.active)
             return alert.targetWidth + 36
-        switch (IslandController.islandMode) {
+        switch (mode) {
         case "address":
         case "voice":
             return Theme.islandAddressWidth
@@ -109,26 +105,34 @@ Pill {
     }
     ClockView {
         id: clock
+        active: pill.mode === "clock"
         anchors.fill: parent
     }
     AddressView {
         id: address
+        active: pill.mode === "address"
+        addressTarget: pill.islandState.addressTarget
+        output: pill.islandState.output
         anchors.fill: parent
     }
     VoiceView {
         id: voice
+        active: pill.mode === "voice"
         anchors.fill: parent
     }
     RecordingView {
         id: recording
+        active: pill.mode === "recording"
         anchors.fill: parent
     }
     GamepadView {
         id: gamepad
+        active: pill.mode === "gamepad"
         anchors.fill: parent
     }
     MediaView {
         id: media
+        active: pill.mode === "media"
         anchors.fill: parent
         visible: pill.showMedia
         heroVisible: pill.mediaHeroes
@@ -148,15 +152,15 @@ Pill {
             }
         }
         Connections {
-            target: Synergy
+            target: pill.islandState
             function onProgressChanged() {
-                if (Synergy.loading)
-                    progressRing.value = Synergy.progress
+                if (pill.islandState.loading)
+                    progressRing.value = pill.islandState.progress
             }
             function onLoadingChanged() {
-                if (Synergy.loading) {
+                if (pill.islandState.loading) {
                     progressRing.animate = false
-                    progressRing.value = Synergy.progress
+                    progressRing.value = pill.islandState.progress
                     progressRing.animate = true
                 } else {
                     progressRing.value = 1
@@ -166,7 +170,7 @@ Pill {
         anchors.fill: parent
         radius: Theme.closedRadius
         visible: pill.showProgress && opacity > 0
-        opacity: Synergy.active && Synergy.loading ? 1 : 0
+        opacity: pill.mode === "address" && pill.islandState.loading ? 1 : 0
         Behavior on opacity {
             NumberAnimation {
                 duration: 260
@@ -175,6 +179,7 @@ Pill {
     }
     AlertView {
         id: alert
+        mode: pill.mode
         anchors.centerIn: parent
     }
 }

@@ -65,7 +65,7 @@ Singleton {
         dismissHud()
         mediaScreen = screen
         mediaHover = hover
-        const merge = IslandController.islandMode !== "media"
+        const merge = FullscreenBar.bars[screen]?.islandState.islandMode !== "media"
         mediaFocus = true
         if (merge)
             mediaMerge.restart()
@@ -111,35 +111,36 @@ Singleton {
         command: ["niri", "msg", "--json", "focused-output"]
         stdout: StdioCollector {
             onStreamFinished: {
+                let name = root.launcherScreen
                 try {
-                    root.launcherScreen = JSON.parse(text).name
+                    name = JSON.parse(text).name
                 } catch (e) {}
-                root.launcherHover = false
-                root.mediaFocus = false
-                root.launcherMode = root.pendingMode
-                root.resetStages()
-                if (root.pendingMode === "windows")
-                    NiriService.refreshTabs()
-                root.launcherOpen = true
+                root.showLauncher(root.pendingMode, name)
             }
         }
     }
     signal dismissHud
-    function openLauncher(mode) {
-        if (launcherOpen && launcherMode === mode) {
+    function showLauncher(mode, output) {
+        mediaMerge.stop()
+        launcherScreen = output
+        launcherHover = false
+        mediaFocus = false
+        launcherMode = mode
+        resetStages()
+        if (mode === "windows")
+            NiriService.refreshTabs()
+        launcherOpen = true
+    }
+    function openLauncher(mode, output) {
+        if (launcherOpen && launcherMode === mode && (!output || launcherScreen === output)) {
             launcherOpen = false
             return
         }
         dismissHud()
         if (mode === "hyprbeam")
             HyprbeamService.warm()   // spawns the bridge while niri reports the output
-        if (launcherOpen) {            // switch mode in place
-            launcherHover = false
-            mediaFocus = false
-            launcherMode = mode
-            resetStages()
-            if (mode === "windows")
-                NiriService.refreshTabs()
+        if (output || launcherOpen) { // explicit target, or switch mode in place
+            showLauncher(mode, output || launcherScreen)
             return
         }
         pendingMode = mode

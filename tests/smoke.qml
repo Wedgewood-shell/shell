@@ -8,20 +8,34 @@ ShellRoot {
     id: test
     MenuWindow {
         id: menu
+        visible: false
     }
     Island {
         id: island
+        islandState: presentation
         visible: false
+    }
+    IslandState {
+        id: presentation
+        output: NiriService.focusedOutput
+    }
+    IslandState {
+        id: leftIsland
+        output: "test-left"
+    }
+    IslandState {
+        id: rightIsland
+        output: "test-right"
     }
     // A Synergy address.v1 provider that records the shell's requests (see
     // core/Synergy.qml) and answers completions with `reply`.
     component FakeBrowser: QtObject {
         property string providerId
         property string name: "Fake"
+        property string appId: ""
         property bool connected: true
         property var windows: ({})
         property var focusedId: 0
-        property var lastId: 0
         property var calls: []
         property var reply: null
         signal editorRequested(var window)
@@ -85,7 +99,7 @@ ShellRoot {
         const welcome = app.received.find(m => m.type === "welcome")
         check(welcome && welcome.capabilities.length === 1 && welcome.capabilities[0] === "address.v1", "welcome lists only the capabilities the shell knows")
         check(p.windows[5].url === "https://socket.test/" && p.windows[5].progress === 1, "window state arrives (and is sanitised)")
-        check(p.focusedId === 0 && !Synergy.active, "focus claim ignored while niri focuses another app")
+        check(p.focusedId === 0 && Synergy.focusedProvider === null, "focus claim ignored while niri focuses another app")
         Synergy.setTarget(p, 5)
         Synergy.complete("soc")
         app.send("{not json")
@@ -118,16 +132,14 @@ ShellRoot {
         Synergy.register(a)
         check(Synergy.providers.filter(p => p === a).length === 1, "a provider registers once")
         a.windows = { 1: { url: "https://a.org/", tab: 1 } }
-        a.lastId = 1
         a.focusedId = 1
-        check(Synergy.active && Synergy.currentProvider === a && Synergy.url === "https://a.org/", "island follows the focused provider")
+        check(Synergy.focusedProvider === a, "reports the focused provider")
         a.focusedId = 0
         b.windows = { 7: { url: "https://b.org/", tab: 1, loading: true, progress: 0.5 } }
-        b.lastId = 7
         b.focusedId = 7
-        check(Synergy.currentProvider === b && Synergy.url === "https://b.org/" && Synergy.loading && Synergy.progress === 0.5, "focus moves to the other provider")
+        check(Synergy.focusedProvider === b, "focus moves to the other provider")
         b.focusedId = 0
-        check(!Synergy.active && Synergy.hasTarget && Synergy.url === "https://b.org/", "unfocused: the last provider's window stays the target")
+        check(Synergy.focusedProvider === null, "neither provider claims focus")
         Synergy.setTarget(a, 1)
         b.focusedId = 7
         Synergy.complete("goo")
@@ -149,11 +161,64 @@ ShellRoot {
         a.connected = false
         Synergy.navigate("y")
         check(Synergy.editorProvider === null && a.calls.length === before, "disconnect drops the target; nothing is retargeted")
-        check(Synergy.currentProvider === b, "the other provider still drives the island")
+        check(Synergy.focusedProvider === b, "the other provider keeps focus")
         a.connected = true
         Synergy.unregister(a)
         Synergy.unregister(b)
-        check(Synergy.providers.indexOf(a) < 0 && Synergy.providers.indexOf(b) < 0 && !Synergy.active, "providers unregister")
+        check(Synergy.providers.indexOf(a) < 0 && Synergy.providers.indexOf(b) < 0 && Synergy.focusedProvider === null, "providers unregister")
+    }
+    function displaySetup() {
+        const a = browserA
+        a.appId = "test.browser"
+        a.windows = {
+            1: { id: 1, url: "https://left.test/", loading: true, progress: 0.7 },
+            2: { id: 2, url: "https://right.test/" }
+        }
+        a.focusedId = 1
+        Synergy.register(a)
+        NiriService.workspaces = {
+            1: { id: 1, output: "test-left", is_active: true, is_focused: true, active_window_id: 101 },
+            2: { id: 2, output: "test-right", is_active: true, is_focused: false, active_window_id: 201 }
+        }
+        NiriService.windows = {
+            101: { id: 101, app_id: a.appId, workspace_id: 1, is_focused: true },
+            201: { id: 201, app_id: "kitty", workspace_id: 2 },
+            202: { id: 202, app_id: a.appId, workspace_id: 2 }
+        }
+        check(!leftIsland.addressTarget && !rightIsland.addressTarget, "unmatched browser windows are not guessed")
+    }
+    function displayChecks() {
+        const a = browserA
+        check(leftIsland.addressTarget?.state.url === "https://left.test/" && leftIsland.loading && leftIsland.progress === 0.7, "left island follows its browser, including load progress")
+        check(rightIsland.baseMode !== "address" && !rightIsland.loading, "terminal island never copies the browser")
+        a.focusedId = 0
+        NiriService.handle({ WorkspaceActivated: { id: 2, focused: true } })
+        NiriService.handle({ WindowFocusChanged: { id: 201 } })
+        check(leftIsland.addressTarget?.window === 1, "browser keeps its address when the terminal gains keyboard focus")
+        const prevRecSecs = CaptureService.recSecs
+        CaptureService.recSecs = 2
+        check(rightIsland.baseMode === "recording", "fresh recording owns the focused terminal's island")
+        check(!leftIsland.facts.media && !leftIsland.facts.recording && !leftIsland.recordingChip, "unfocused output hides shared base states and chips")
+        NiriService.handle({ WorkspaceActivated: { id: 1, focused: true } })
+        check(leftIsland.recordingChip && !rightIsland.facts.recording, "recording status follows focus, collapsing beside the browser")
+        NiriService.handle({ WorkspaceActivated: { id: 2, focused: true } })
+        CaptureService.recSecs = prevRecSecs
+        IslandController.showVolume()
+        check(leftIsland.islandMode === "address" && rightIsland.islandMode === "volume", "only the focused island shows the volume alert")
+        IslandController.alert = ""
+        check(Synergy.openEditor(leftIsland.addressTarget, leftIsland.output), "can edit the unfocused display's browser address")
+        check(OverlayController.launcherScreen === leftIsland.output && Synergy.editorWindow === 1, "editor opens on the clicked display and targets its browser")
+        check(rightIsland.baseMode !== "address", "editor does not force address on other outputs")
+        Synergy.navigate("example")
+        check(a.last("navigate").window === 1, "editor actions go to the clicked display's window")
+        Synergy.closeEditor()
+        NiriService.handle({ WorkspaceActiveWindowChanged: { workspace_id: 2, active_window_id: 202 } })
+        check(rightIsland.addressTarget?.state.url === "https://right.test/" && leftIsland.addressTarget?.state.url === "https://left.test/", "two browser windows show different addresses")
+        NiriService.handle({ WorkspaceActiveWindowChanged: { workspace_id: 1, active_window_id: null } })
+        check(leftIsland.baseMode === "clock", "a display stops showing an address when its local window goes away")
+        Synergy.unregister(a)
+        check(rightIsland.addressTarget === null, "unregistering clears local addresses")
+        a.appId = ""
     }
     function batteryChecks() {
         const previous = { known: BatteryService.acKnown, onBat: BatteryService.onBat, status: BatteryService.batteryStatus }
@@ -421,13 +486,13 @@ ShellRoot {
         }, over || {})
     }
     function setFacts(over) {
-        IslandController.facts = facts(over)
+        presentation.facts = facts(over)
     }
     function expectIsland(base, shown, mediaChip, recordingChip, what) {
-        check(IslandController.baseMode === base, what + ": base " + base + " (got " + IslandController.baseMode + ")")
-        check(IslandController.islandMode === shown, what + ": shows " + shown + " (got " + IslandController.islandMode + ")")
-        check(IslandController.mediaChip === mediaChip, what + ": media chip " + (mediaChip ? "shown" : "hidden"))
-        check(IslandController.recordingChip === recordingChip, what + ": recording chip " + (recordingChip ? "shown" : "hidden"))
+        check(presentation.baseMode === base, what + ": base " + base + " (got " + presentation.baseMode + ")")
+        check(presentation.islandMode === shown, what + ": shows " + shown + " (got " + presentation.islandMode + ")")
+        check(presentation.mediaChip === mediaChip, what + ": media chip " + (mediaChip ? "shown" : "hidden"))
+        check(presentation.recordingChip === recordingChip, what + ": recording chip " + (recordingChip ? "shown" : "hidden"))
     }
     function baseChecks() {
         setFacts({})
@@ -464,36 +529,36 @@ ShellRoot {
     function alertStart() {
         setFacts({})
         IslandController.showVolume()
-        check(IslandController.islandMode === "volume", "volume alert route")
+        check(presentation.islandMode === "volume", "volume alert route")
         IslandController.showBluetooth({
             name: "Test"
         }, false)
-        check(!IslandController.btUp && IslandController.islandMode === "bluetooth", "latest alert replaces the previous one")
+        check(!IslandController.btUp && presentation.islandMode === "bluetooth", "latest alert replaces the previous one")
         IslandController.showGamepadPrompt()
-        check(IslandController.islandMode === "bluetooth", "prompt after an alert waits behind it")
+        check(presentation.islandMode === "bluetooth", "prompt after an alert waits behind it")
         setFacts({ address: true })
-        check(IslandController.islandMode === "bluetooth", "alert holds the island while the base changes")
+        check(presentation.islandMode === "bluetooth", "alert holds the island while the base changes")
     }
     function alertExpired() {
-        check(IslandController.islandMode === "gamepad", "expired alert reveals the pending prompt")
+        check(presentation.islandMode === "gamepad", "expired alert reveals the pending prompt")
         IslandController.dismissGamepadPrompt()
-        check(IslandController.islandMode === "address", "dismissed prompt reveals the current base, not the old one")
+        check(presentation.islandMode === "address", "dismissed prompt reveals the current base, not the old one")
         IslandController.showGamepadPrompt()
         IslandController.showVolume()
-        check(IslandController.islandMode === "volume", "alert after a prompt covers it")
+        check(presentation.islandMode === "volume", "alert after a prompt covers it")
         IslandController.voiceSay("hello")
-        check(IslandController.islandMode === "volume", "voice waits behind an alert")
+        check(presentation.islandMode === "volume", "voice waits behind an alert")
     }
     function voiceRevealed() {
-        check(IslandController.islandMode === "voice", "expired alert reveals voice over the prompt")
+        check(presentation.islandMode === "voice", "expired alert reveals voice over the prompt")
         setFacts({ media: true })
-        check(IslandController.islandMode === "voice", "voice holds the island while the base changes")
+        check(presentation.islandMode === "voice", "voice holds the island while the base changes")
         IslandController.voiceSayEnd()
-        check(IslandController.islandMode === "gamepad", "voice ending reveals the pending prompt")
+        check(presentation.islandMode === "gamepad", "voice ending reveals the pending prompt")
         IslandController.dismissGamepadPrompt()
-        check(IslandController.islandMode === "media", "dismissed prompt reveals the current base")
+        check(presentation.islandMode === "media", "dismissed prompt reveals the current base")
         setFacts({})
-        check(IslandController.islandMode === "clock", "base follows facts with nothing pending")
+        check(presentation.islandMode === "clock", "base follows facts with nothing pending")
     }
 
     // Runs each step, then waits its `wait` (ms) before the next one.
@@ -509,6 +574,8 @@ ShellRoot {
         { run: socketChecks, wait: 400 },
         { run: socketReplies, wait: 400 },
         { run: socketGone, wait: 0 },
+        { run: displaySetup, wait: 200 },
+        { run: displayChecks, wait: 0 },
         { run: baseChecks, wait: 0 },
         { run: alertStart, wait: 2600 },    // alerts time out after 2.2 s
         { run: alertExpired, wait: 2600 },

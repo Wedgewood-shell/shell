@@ -3,13 +3,15 @@ import Quickshell
 import "../.."
 
 // Base state while a window of an app with the address capability (Synergy) is
-// focused: its address bar's URL.
+// active on this output: its address bar's URL.
 Item {
     id: view
-    property bool active: IslandController.islandMode === "address"
+    required property bool active
+    required property string output
+    required property var addressTarget
     implicitWidth: Theme.islandAddressWidth - 36
     implicitHeight: 42
-    readonly property string url: Synergy.url
+    readonly property string url: addressTarget?.state.url || ""
     readonly property bool secure: url.startsWith("https://")
     opacity: active ? 1 : 0
     scale: active ? 1 : 0.92
@@ -29,7 +31,7 @@ Item {
         anchors.fill: parent
         enabled: view.active && !OverlayController.launcherOpen
         cursorShape: Qt.PointingHandCursor
-        onClicked: Synergy.openEditor()
+        onClicked: Synergy.openEditor(view.addressTarget, view.output)
     }
     IconLabel {
         id: lead
