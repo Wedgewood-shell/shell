@@ -8,8 +8,8 @@ import "BatteryHoles.js" as BatteryHoles
 // reference units (84 tall) and vector-scaled to `bodyHeight`.
 //
 // The outline stays in the foreground colour; only the fill follows the power
-// profile: yellow in power-saver, red when balanced and under 20 %, purple with a
-// sweeping colour pulse in performance. A bolt (charging) or plug (plugged in, not
+// profile: yellow in power-saver, red when balanced and under 20 %, #8698df in
+// performance. A bolt (charging) or plug (plugged in, not
 // charging) sits to the right.
 Row {
     id: indicator
@@ -22,22 +22,13 @@ Row {
     readonly property int level: Math.max(0, Math.min(100, percentage))
     readonly property bool performance: profile === "performance"
     readonly property color frame: Theme.foreground
-    readonly property color fillColor: performance ? Theme.purple : profile === "power-saver" ? Theme.warning : level < 20 ? Theme.danger : frame
+    readonly property color fillColor: performance ? "#8698df" : profile === "power-saver" ? Theme.warning : level < 20 ? Theme.danger : frame
     readonly property real s: bodyHeight / 84
     spacing: Math.round(bodyHeight * 0.18)
 
     FontLoader {
         id: digits
         source: Qt.resolvedUrl("../assets/fonts/BatteryDigits.ttf")
-    }
-    // Pulse phase, advanced only while the performance animation is visible.
-    property real phase: 0
-    NumberAnimation on phase {
-        running: indicator.performance && indicator.visible
-        from: 0
-        to: Math.PI * 2
-        duration: 2200
-        loops: Animation.Infinite
     }
 
     Canvas {
@@ -49,15 +40,10 @@ Row {
         property real level: indicator.level
         property color frame: indicator.frame
         property color fillColor: indicator.fillColor
-        property real phase: indicator.phase
-        property bool pulse: indicator.performance
         property bool fontReady: digits.status === FontLoader.Ready
         onLevelChanged: requestPaint()
         onFrameChanged: requestPaint()
         onFillColorChanged: requestPaint()
-        onPhaseChanged: if (pulse)
-            requestPaint()
-        onPulseChanged: requestPaint()
         onFontReadyChanged: requestPaint()
         onWidthChanged: requestPaint()
         onAvailableChanged: if (available)
@@ -105,19 +91,11 @@ Row {
             const iw = bw - 2 * stroke
             const fw = iw * level / 100
             if (fw > 0) {
-                let paint = fillColor
-                if (pulse) {
-                    const t = phase / (Math.PI * 2)
-                    paint = ctx.createLinearGradient(-bw + 2 * bw * t, 0, 2 * bw * t, 0)
-                    paint.addColorStop(0, Qt.darker(fillColor, 1.3))
-                    paint.addColorStop(0.5, Qt.lighter(fillColor, 1.2))
-                    paint.addColorStop(1, Qt.darker(fillColor, 1.3))
-                }
                 ctx.save()
                 ctx.beginPath()
                 roundRect(ctx, stroke / 2, stroke / 2, bw - stroke, bh - stroke, r - stroke / 2)
                 ctx.clip()
-                ctx.fillStyle = paint
+                ctx.fillStyle = fillColor
                 ctx.fillRect(0, 0, stroke + fw, bh)
                 ctx.restore()
             }
