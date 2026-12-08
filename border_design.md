@@ -109,6 +109,16 @@ rest costs nothing per frame.
 | Action tiles | `components/ActionTile.qml` | None; focus shows 10 px highlight brackets, with no rule |
 | List and tile selection | `components/SelectionBox.qml` | None (see below) |
 
+### Niri windows
+
+Application windows get the same frame from the compositor (sortedcord niri fork), set in
+`niri/config.kdl`. The rule is niri's `border` (1 px, `color8` on every window, `color1` when
+urgent), and the brackets are `layout { corner-brackets }` (`color4` at 90 %, 7 px arms, 2 px
+thick) on the focused window only. They sweep clockwise when a window opens or gains focus, and
+anticlockwise over the 150 ms close animation, scaling and fading with the closing window.
+Like the focus ring, they fade out with smart borders (`full-width-to-edges`) and are hidden on
+maximized and fullscreen windows. Keep the colours and timing in step with `Frame.qml` by hand.
+
 ### Selection boxes
 
 `SelectionBox` is the cursor for lists and tiles. It is a box tinted with its
