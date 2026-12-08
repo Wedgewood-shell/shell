@@ -14,9 +14,10 @@ workspace HUD, IPC endpoints, and event wiring. It contains no feature logic.
 | `island/` | Compact island and individual animated alert views |
 | `menus/` | Feature-specific models, actions, navigation, and custom content |
 | `workspace/` | Workspace map and HUD presentation/animations |
+| `lock/` | The session lock: the island morphing into the unlock dialog, and the unlock handoff |
 | `scripts/` | Network event helper, window screenshot flattening, native build and smoke-check runner |
 | `native/` | Live window-preview QML plugin (PipeWire) |
-| `tests/` | Isolated QML smoke-check harness |
+| `tests/` | Isolated QML smoke-check harness; nested lock-screen test (`lock_nested.py`) |
 
 All exported QML types are registered explicitly in the root `qmldir`.
 Files one directory deep import `".."`; files in `island/views/` import `"../.."`.
@@ -102,6 +103,41 @@ without camera movement (maximizing in place) ease over `Theme.compactDuration`.
 Both menu and workspace-HUD geometry use `components/IslandMorph.qml`: one
 animation progress value interpolates width, height and radius together, with
 coalesced target updates and support for reversal and live menu resizing.
+
+## Lock screen
+
+The shell holds the session lock itself (`lock/ShellLock.qml`), so the island becomes the
+unlock dialog. Authentication, the wallpaper's Lock mode and the boot lock come from
+Wedgewood Access's `LockSession`, imported from its install
+(`/usr/local/share/wedgewood-access/auth`). `wedgewood-lock` locks through the
+`wedgewoodLock` IPC target and falls back to the standalone Wedgewood Access lock screen
+when the shell can't lock (see that project's README). The lock loads on its own, so the
+rest of the shell runs even without Wedgewood Access.
+
+- **Locking:** each output's lock surface first draws a copy of the bar's island
+  (`bar/IslandGroup.qml`, the same component the bar uses) exactly where the bar's is
+  (`LockController.placement`). Then the bar hides its own, and one progress value morphs
+  the copy into the centred dialog: position, size and radius together, the island's
+  content fading out while the dialog's clock grows out of the island's. niri's
+  `skip-lock-surface-fade` shows the surface at once, so the copy appears unchanged while
+  the desktop zooms away behind it.
+- **Unlocking:** the dialog collapses back into the island where the bar draws it. Then
+  `lock/HandoffWindow.qml` holds a copy there on its own surface (niri's
+  `skip-lock-transition` layer rule, namespace `island-handoff`) while the desktop zooms back
+  in, until the bar shows its island again.
+- **Locks nobody watched start** (boot, waking, a restarted shell) fade in and only show
+  the clock in the island before you authenticate, never what it showed before (media, an
+  address). A lock started for sleep shows only the island until the system wakes
+  (logind's `PrepareForSleep`, through `gdbus monitor`) or a key is pressed.
+
+Run the nested test with Wedgewood Access's harness (it uses a fixture PAM service, never
+your credentials):
+
+```sh
+xvfb-run -a -s '-screen 0 1280x900x24 +extension GLX' \
+    env WEDGEWOOD_NESTED_TEST=1 NIRI_TEST_BIN=~/Projects/niri/target/release/niri \
+    python3 tests/lock_nested.py
+```
 
 ## State and event flow
 

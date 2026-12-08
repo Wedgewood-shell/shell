@@ -124,84 +124,20 @@ PanelWindow {
         // ---- center: dynamic island (+ media chip left of it, recording chip right) ----
         // The island and the chip scale together for the compact bar, about the
         // island's centre (the island stays centred; the chip hangs off its right).
-        Item {
+        IslandGroup {
             id: islandGroup
+            screenName: bar.modelData.name
+            dpr: bar.devicePixelRatio
+            c: bar.c
             anchors.horizontalCenter: parent.horizontalCenter
             // Centring rounds to whole logical pixels by default, which at a fractional
             // scale lands the edges on half device pixels; the width is snapped instead.
             anchors.alignWhenCentered: false
-            // The island and its chips are centred together: the island moves left by
-            // half of what the chips take, snapped to whole device pixels.
-            readonly property real centerOffset: Math.round((mediaChip.slot - recChip.slot) / 2 * island.dpr) / island.dpr
-            anchors.horizontalCenterOffset: centerOffset
-            // The menu grows from (and collapses back to) the island where it is.
-            onCenterOffsetChanged: OverlayController.setIslandOffset(bar.modelData.name, centerOffset)
-            Component.onCompleted: OverlayController.setIslandOffset(bar.modelData.name, centerOffset)
-            width: island.width
-            height: island.height
-            // Top-aligned (not centred) so every edge stays on a whole device pixel,
-            // also when compact (see Theme.compactLength).
-            y: Theme.compactTopFor(height, island.dpr) * bar.c
-            transform: Scale {
-                id: groupScale
-                origin.x: islandGroup.width / 2
-                xScale: 1 + (Theme.compactLengthEven(island.width, island.dpr) / Math.max(1, island.width) - 1) * bar.c
-                yScale: 1 + (Theme.compactLength(island.height, island.dpr) / Math.max(1, island.height) - 1) * bar.c
-            }
-            // The open menu covers the island (it morphs out of it), so the island
-            // hides under it; chips beside it stay (see MediaChip.covered).
-            property real covered: OverlayController.launcherBusy && OverlayController.launcherScreen === bar.modelData.name ? 1 : 0
-            Behavior on covered {
-                NumberAnimation {
-                    duration: Theme.islandFadeDuration
-                }
-            }
-            // The menu's edges in this item's coordinates (x = 0 is the island's left
-            // edge), so the chips beside the island stay clear of the open menu.
-            readonly property bool menuHere: OverlayController.launcherScreen === bar.modelData.name && OverlayController.menuRight > OverlayController.menuLeft
-            // (Unscaled: on a compact bar this item scales about its centre.)
-            function local(x) {
-                return (x - centerOffset) / groupScale.xScale + width / 2
-            }
-            readonly property real menuLeft: menuHere ? local(OverlayController.menuLeft) : Infinity
-            readonly property real menuRight: menuHere ? local(OverlayController.menuRight) : -Infinity
-
-            Island {
-                id: island
-                dpr: bar.devicePixelRatio
-                showMedia: false    // the media pill below draws it
-                opacity: 1 - islandGroup.covered
-                // Hovering the media island expands it into the player.
-                HoverHandler {
-                    id: islandHover
-                    enabled: IslandController.islandMode === "media"
-                }
-                onImplicitWidthChanged: OverlayController.setIslandWidth(bar.modelData.name, implicitWidth)
-                Component.onCompleted: OverlayController.setIslandWidth(bar.modelData.name, implicitWidth)
-            }
-            // Media: over the island as its media view, or detached and collapsed
-            // into a chip beside it while the address bar has the island.
-            RecordingChip {
-                id: recChip
-                dpr: island.dpr
-                islandWidth: island.width
-                menuRight: islandGroup.menuRight
-            }
-            MediaChip {
-                id: mediaChip
-                dpr: island.dpr
-                islandWidth: island.width
-                covered: islandGroup.covered
-                HoverHandler {
-                    id: chipHover
-                    enabled: IslandController.mediaChip
-                }
-            }
-            Timer {
-                interval: 350
-                running: (islandHover.hovered || chipHover.hovered) && !OverlayController.launcherOpen
-                onTriggered: OverlayController.openMedia(bar.modelData.name, true)
-            }
+            anchors.horizontalCenterOffset: islandGroup.centerOffset
+            // The lock screen's copy stands in for it while locked (see LockController).
+            opacity: LockController.barIslandHidden ? 0 : 1
+            Component.onCompleted: LockController.registerIsland(bar.modelData.name, islandGroup)
+            Component.onDestruction: LockController.registerIsland(bar.modelData.name, null)
         }
 
         // ---- right: tray + status ----

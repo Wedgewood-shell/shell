@@ -80,3 +80,7 @@ RecordingChip bar/RecordingChip.qml
 MediaMenu menus/MediaMenu.qml
 singleton Synergy core/Synergy.qml
 SynergyConnection services/SynergyConnection.qml
+IslandGroup bar/IslandGroup.qml
+singleton LockController core/LockController.qml
+LockScreen lock/LockScreen.qml
+HandoffWindow lock/HandoffWindow.qml
