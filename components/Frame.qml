@@ -6,11 +6,13 @@ import ".."
 // or fade the border. Put it inside the pill and give the pill border.width: 0.
 // Terminal box: a thin square rule with brighter corner brackets (┌ ┐ └ ┘).
 //
-// sweep(dir) spins the brackets: each one lets go of its corner, stretches out while it
-// travels round the border (clockwise for dir 1, anticlockwise for -1) and contracts
-// again as it lands on a corner `sweepCorners` along. The brackets
-// are segments of the perimeter (centred on a corner, `cornerLength` each way), drawn
-// as one rectangle per edge they cover, so they stay crisp and follow resizes.
+// sweep(dir) moves each bracket half a lap round the border like an inchworm
+// (clockwise for dir 1, anticlockwise for -1): its leading end sets off first, so the
+// bracket stretches; then it travels at full length; once the leading end reaches its
+// new corner it stops there and the trailing end catches up, shrinking the bracket
+// back onto that corner. The brackets are segments of the perimeter (`cornerLength`
+// each way of a corner at rest), drawn as one rectangle per edge they cover, so they
+// stay crisp and follow resizes.
 Rectangle {
     id: frame
     anchors.fill: parent
@@ -25,10 +27,9 @@ Rectangle {
     property color cornerColor: Theme.alpha(Theme.highlight, 0.9)
     property real cornerLength: 7
     property real cornerWidth: 2
-    // How far each segment stretches (each way) at the middle of a sweep, as a share
-    // of the perimeter.
-    property real sweepReach: 0.11
-    property int sweepDuration: Theme.morphDuration + 300
+    // Full length of a travelling bracket, as a share of the distance it travels.
+    property real sweepReach: 0.3
+    property int sweepDuration: Theme.morphDuration + 350
     // Corners travelled per sweep (2 = half a lap).
     property int sweepCorners: 2
     property int direction: 1
@@ -64,23 +65,33 @@ Rectangle {
     readonly property real perimeter: 2 * (w + h)
     // Corners along the perimeter, clockwise from the top-left.
     readonly property var cornerAt: [0, w, w + h, 2 * w + h, perimeter]
-    // Perimeter position `f` corners round from the top-left (fractional, any sign).
-    function cornerPos(f) {
+    // Perimeter position `f` corners round from the top-left, unwrapped (so laps
+    // add up, either way round).
+    function along(f) {
         const k = Math.floor(f), i = ((k % 4) + 4) % 4
-        return cornerAt[i] + (cornerAt[i + 1] - cornerAt[i]) * (f - k)
+        return Math.floor(k / 4) * perimeter + cornerAt[i] + (cornerAt[i + 1] - cornerAt[i]) * (f - k)
     }
-    // Eased progress round the border, and the stretch (0 at rest, 1 mid-sweep).
-    readonly property real move: phase < 0.5 ? 4 * phase * phase * phase : 1 - Math.pow(-2 * phase + 2, 3) / 2
-    readonly property real stretch: Math.sin(Math.PI * phase)
-    readonly property real halfLength: Math.min(cornerLength + (perimeter * sweepReach - cornerLength) * stretch, perimeter / 8)
+    // Eased progress; the trailing end lags the leading one by `lag` of it. Each end
+    // moves at a steady pace inside the eased window, so the middle of the trip keeps
+    // the full length.
+    readonly property real progress: phase < 0.5 ? 2 * phase * phase : 1 - Math.pow(-2 * phase + 2, 2) / 2
+    readonly property real lag: sweepReach / (1 + sweepReach)
+    readonly property real lead: Math.min(1, progress / (1 - lag))
+    readonly property real trail: Math.max(0, (progress - lag) / (1 - lag))
 
-    // Overlap of segment `i` with the edge running from perimeter position e0 to e1
-    // (trying the segment one lap either way, for the one that wraps past the start).
+    // Overlap of bracket `i` with the edge running from perimeter position e0 to e1.
     function overlap(i, e0, e1) {
-        const c = cornerPos(i + direction * sweepCorners * move)
+        const d = direction, start = along(i), travel = along(i + d * sweepCorners) - start
+        const front = start + d * cornerLength + travel * lead
+        const back = start - d * cornerLength + travel * trail
+        let lo = Math.min(front, back), hi = Math.max(front, back)
+        const shift = Math.floor(lo / perimeter) * perimeter
+        lo -= shift
+        hi -= shift
+        // [lo, hi) may run past the end of the lap; the rest wraps to its start.
         let best = [0, 0]
-        for (const lap of [-perimeter, 0, perimeter]) {
-            const a = Math.max(e0, c - halfLength + lap), b = Math.min(e1, c + halfLength + lap)
+        for (const lap of [0, -perimeter]) {
+            const a = Math.max(e0, lo + lap), b = Math.min(e1, hi + lap)
             if (b - a > best[1] - best[0])
                 best = [a, b]
         }
