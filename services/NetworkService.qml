@@ -74,7 +74,7 @@ Singleton {
         triggeredOnStart: true
         onTriggered: root.refresh()
     }
-    readonly property string netIcon: netKind === "wifi" ? Theme.cp(0xF0928) : netKind === "eth" ? Theme.cp(0xF0200) : Theme.cp(0xF092D)
+    readonly property string netIcon: netKind === "wifi" ? Theme.g.wifi : netKind === "eth" ? Theme.g.ethernet : Theme.g.offline
 
     // ---- network events (wifi / ethernet connect + disconnect) ----
     property string netEvKind: "none"          // "wifi" | "eth" | "none"
@@ -129,12 +129,17 @@ Singleton {
     }
     function netGlyph(kind, signal) {
         if (kind === "hotspot")
-            return "\uf10b"
+            return Theme.g.hotspot
         if (kind === "eth")
-            return Theme.cp(0xF0200)
+            return Theme.g.ethernet
         if (kind === "none")
-            return Theme.cp(0xF092D)
-        return signal < 30 ? Theme.cp(0xF091F) : signal < 55 ? Theme.cp(0xF0922) : signal < 80 ? Theme.cp(0xF0925) : Theme.cp(0xF0928)
+            return Theme.g.offline
+        return netBars(signal)
+    }
+    // Signal bars as StyledText, "▂▄▆█" with the missing bars dimmed.
+    function netBars(signal) {
+        const n = signal < 30 ? 1 : signal < 55 ? 2 : signal < 80 ? 3 : 4
+        return "▂▄▆█".slice(0, n) + "<font color='" + Theme.border + "'>" + "▂▄▆█".slice(n) + "</font>"
     }
 
     signal changed

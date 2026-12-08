@@ -9,7 +9,7 @@ MenuPage {
     // Opens over the island's address bar, looking the same (see AddressView).
     inPlace: true
     readonly property bool secure: Synergy.editorUrl.startsWith("https://") && query === initialText
-    glyph: secure ? Theme.cp(0xF033E) : Theme.cp(0xF059F)
+    glyph: secure ? Theme.g.secure : Theme.g.web
     glyphColor: secure ? Theme.highlight : Theme.muted
     showDivider: results.length > 0
     // Same footprint as the closed island until there are suggestions to show.
@@ -18,13 +18,13 @@ MenuPage {
     initialText: Synergy.editorUrl
     property string lastQuery: "\u0000"
     readonly property var glyphs: ({
-            "search-what-you-typed": Theme.cp(0xF0349),
-            "search-suggest": Theme.cp(0xF0349),
-            "search-history": Theme.cp(0xF0150),
-            "history-url": Theme.cp(0xF0150),
-            "history-title": Theme.cp(0xF0150),
-            "bookmark-title": Theme.cp(0xF04CE),
-            "url-what-you-typed": Theme.cp(0xF059F)
+            "search-what-you-typed": Theme.g.search,
+            "search-suggest": Theme.g.search,
+            "search-history": Theme.g.history,
+            "history-url": Theme.g.history,
+            "history-title": Theme.g.history,
+            "bookmark-title": Theme.g.bookmark,
+            "url-what-you-typed": Theme.g.web
         })
     function filter(q) {
         if (q.trim() === "" || q === initialText)
@@ -32,7 +32,7 @@ MenuPage {
         return Synergy.suggestions.map(s => ({
                     name: s.contents || s.url,
                     sub: s.description || "",
-                    glyph: page.glyphs[s.type] || Theme.cp(0xF059F),
+                    glyph: page.glyphs[s.type] || Theme.g.web,
                     fill: s.fill || s.url || s.contents,
                     type: s.type || "",
                     url: s.url || "",

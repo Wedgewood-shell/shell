@@ -114,12 +114,12 @@ Item {
         y: screenRoot.lerp(screenRoot.y0, screenRoot.y1, screenRoot.p)
         width: Math.max(1, screenRoot.lerp(screenRoot.w0, screenRoot.w1, screenRoot.p))
         height: Math.max(1, screenRoot.lerp(screenRoot.h0, screenRoot.h1, screenRoot.p))
-        radius: screenRoot.lerp(screenRoot.r0, 24, screenRoot.pc)
+        radius: screenRoot.lerp(screenRoot.r0, Theme.openRadius, screenRoot.pc)
         color: Theme.surface
-        border.width: 1
-        border.color: Theme.border
+        border.width: 0
         opacity: screenRoot.clamp01(screenRoot.p / 0.04)
         clip: true
+        Frame {}
 
         // The dialog's clock grows out of the island's, from its centre.
         Text {
@@ -133,9 +133,7 @@ Item {
             color: Theme.text
             font.family: Theme.fontFamily
             font.features: Theme.tabularFigures
-            font.pixelSize: 76
-            font.weight: Font.Light
-            font.letterSpacing: -2
+            font.pointSize: Theme.pt(76)
         }
 
         ColumnLayout {
@@ -159,7 +157,7 @@ Item {
                 text: Qt.formatDateTime(screenRoot.shellLock.now, "dddd, d MMMM")
                 color: Theme.muted
                 font.family: Theme.fontFamily
-                font.pixelSize: 15
+                font.pointSize: Theme.pt(15)
             }
 
             RowLayout {
@@ -178,7 +176,7 @@ Item {
                         color: Theme.highlight
                         font.family: Theme.fontFamily
                         font.weight: Font.DemiBold
-                        font.pixelSize: 17
+                        font.pointSize: Theme.pt(17)
                     }
                 }
                 ColumnLayout {
@@ -192,13 +190,13 @@ Item {
                         color: Theme.text
                         font.family: Theme.fontFamily
                         font.weight: Font.DemiBold
-                        font.pixelSize: 16
+                        font.pointSize: Theme.pt(16)
                     }
                     Text {
                         text: qsTr("Session locked")
                         color: Theme.muted
                         font.family: Theme.fontFamily
-                        font.pixelSize: 13
+                        font.pointSize: Theme.pt(13)
                     }
                 }
             }
@@ -215,6 +213,7 @@ Item {
                 enabled: screenRoot.shellLock.acceptingInput
                 placeholderText: screenRoot.session.prompt
                 Accessible.name: placeholderText
+                passwordCharacter: "*"
                 echoMode: screenRoot.session.secretPrompt ? TextInput.Password : TextInput.Normal
                 inputMethodHints: (screenRoot.session.secretPrompt ? Qt.ImhHiddenText | Qt.ImhSensitiveData : Qt.ImhNone)
                                   | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
@@ -223,7 +222,7 @@ Item {
                 selectionColor: Theme.highlight
                 selectedTextColor: Theme.background
                 font.family: Theme.fontFamily
-                font.pixelSize: 14
+                font.pointSize: Theme.pt(14)
                 selectByMouse: true
                 function takeFocus(): void {
                     if (enabled && visible && content.enabled)
@@ -233,7 +232,7 @@ Item {
                 onVisibleChanged: { clear(); takeFocus(); }
                 onAccepted: screenRoot.submit()
                 background: Rectangle {
-                    radius: 10
+                    radius: 0
                     color: Theme.raised
                     border.color: field.activeFocus ? Theme.highlight : Theme.borderSubtle
                 }
@@ -248,7 +247,7 @@ Item {
                       : screenRoot.session.feedbackIsError ? qsTr("Try again") : qsTr("Unlock")
                 enabled: screenRoot.shellLock.acceptingInput && (field.actionOnly || field.length > 0)
                 font.family: Theme.fontFamily
-                font.pixelSize: 14
+                font.pointSize: Theme.pt(14)
                 font.weight: Font.DemiBold
                 onClicked: screenRoot.submit()
                 Keys.onReturnPressed: screenRoot.submit()
@@ -261,7 +260,7 @@ Item {
                     verticalAlignment: Text.AlignVCenter
                 }
                 background: Rectangle {
-                    radius: 10
+                    radius: 0
                     color: !action.enabled ? Theme.raised
                            : action.down ? Qt.darker(Theme.highlight, 1.15)
                            : action.hovered ? Qt.lighter(Theme.highlight, 1.12) : Theme.highlight
@@ -281,7 +280,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pointSize: Theme.pt(12)
             }
         }
     }
@@ -352,7 +351,7 @@ Item {
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.features: Theme.tabularFigures
-                font.pixelSize: 19
+                font.pointSize: Theme.pt(19)
                 font.weight: Font.DemiBold
             }
         }

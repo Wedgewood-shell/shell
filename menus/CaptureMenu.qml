@@ -18,7 +18,7 @@ MenuPage {
     tiles: !inList
     showHeader: inList
     title: inScreenList ? "Select a screen" : "Select a window"
-    glyph: inScreenList ? "\uf108" : "\uf2d0"
+    glyph: inScreenList ? Theme.g.display : Theme.g.window
     maxRows: 4
     tileY: 70
     contentWidth: tiles ? 380 : 620
@@ -35,13 +35,13 @@ MenuPage {
         {
             kind: "screenshot",
             label: "Snap",
-            glyph: "\uf030",
+            glyph: Theme.g.screenshot,
             tint: Theme.highlight
         },
         {
             kind: "video",
             label: "Record",
-            glyph: "\uf03d",
+            glyph: Theme.g.video,
             tint: Theme.danger
         }
     ]
@@ -61,9 +61,9 @@ MenuPage {
                 readonly property color tint: isStop ? Theme.danger : modelData.tint
                 width: 162
                 height: 46
-                radius: 14
+                radius: 0
                 color: Qt.rgba(tint.r, tint.g, tint.b, selected ? 0.30 : 0.10)
-                border.width: selected ? 2 : 1
+                border.width: 1
                 border.color: Qt.rgba(tint.r, tint.g, tint.b, selected ? 0.95 : 0.35)
                 Behavior on color {
                     ColorAnimation {
@@ -75,17 +75,19 @@ MenuPage {
                     spacing: 10
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: modeButton.isStop ? "\uf04d" : modeButton.modelData.glyph
+                        text: modeButton.isStop ? Theme.g.stop : modeButton.modelData.glyph
                         color: modeButton.tint
                         font.family: Theme.fontFamily
-                        font.pixelSize: 16
+                        font.pointSize: Theme.pt(16)
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: modeButton.isStop ? "Stop" : modeButton.modelData.label
+                        readonly property string word: modeButton.isStop ? "Stop" : modeButton.modelData.label
+                        text: modeButton.selected ? "[" + word + "]" : word
                         color: modeButton.selected ? Theme.text : Theme.foreground
                         font.family: Theme.fontFamily
-                        font.pixelSize: 13
+                        font.pointSize: Theme.pt(18)
+                        font.capitalization: Font.AllLowercase
                         font.weight: Font.DemiBold
                     }
                 }
@@ -197,7 +199,7 @@ MenuPage {
                             {
                                 name: "Stop recording",
                                 label: "Stop",
-                                glyph: "\uf04d",
+                                glyph: Theme.g.stop,
                                 tint: Theme.danger,
                                 act: "stop"
                             }
@@ -207,19 +209,19 @@ MenuPage {
                         {
                             name: "Select an area",
                             label: "Area",
-                            glyph: "\uf125",
+                            glyph: Theme.g.region,
                             scope: "area"
                         },
                         {
                             name: "Select a window",
                             label: "Window",
-                            glyph: "\uf2d0",
+                            glyph: Theme.g.window,
                             scope: "window"
                         },
                         {
                             name: "Entire screen",
                             label: "Screen",
-                            glyph: "\uf108",
+                            glyph: Theme.g.display,
                             scope: "screen"
                         }
                     ]
@@ -267,7 +269,7 @@ MenuPage {
         return Quickshell.screens.map(s => ({
                                               name: s.model ? s.name + "  ·  " + s.model : s.name,
                                               sub: s.width + "×" + s.height + (s.name === current ? "  ·  current" : ""),
-                                              glyph: "\uf108",
+                                              glyph: Theme.g.display,
                                               output: s.name
                                           }))
     }
@@ -335,7 +337,7 @@ MenuPage {
         text: "Nothing to show"
         color: Theme.muted
         font.family: Theme.fontFamily
-        font.pixelSize: 14
+        font.pointSize: Theme.pt(14)
     }
 
     Component {
@@ -398,13 +400,7 @@ MenuPage {
                 visible: false
                 layer.enabled: true
             }
-            Rectangle {
-                anchors.fill: parent
-                radius: Theme.openRadius
-                color: "transparent"
-                border.width: 1
-                border.color: Theme.border
-            }
+            Frame {}
             MouseArea {
                 anchors.fill: parent
                 enabled: preview.shown

@@ -6,7 +6,7 @@ MenuPage {
     id: page
     readonly property int cardH: 74
     readonly property int rowH: 46
-    glyph: "\uf1eb"
+    glyph: Theme.g.wifi
     title: wifiPassword ? "Password for " + (WifiService.wifiTarget ? WifiService.wifiTarget.ssid : "") : WifiService.wifiStage
                           === "connecting" ? "Connecting…" : "Search networks…"
     inputReadOnly: WifiService.wifiStage === "connecting"
@@ -69,9 +69,10 @@ MenuPage {
         return nets.map(n => ({
             name: n.ssid,
             glyph: page.wifiIconFor(n),
+            glyphSize: 9,
             tint: n.inuse ? Theme.success : Theme.highlight,
             sub: (n.inuse ? "Connected" : n.saved ? "Saved" : "") + (n.secure ? (n.inuse || n.saved ? "  " : "")
-                                                                                + Theme.cp(0xF033E) : ""),
+                                                                                + Theme.g.secure : ""),
             badge: n.badge || "",
             net: n
         }))
@@ -151,8 +152,10 @@ MenuPage {
         y: 50
         width: parent.width - 28 - (page.wifiList ? page.btnsW + 6 : 0)
         height: page.cardH
-        radius: 14
-        color: Theme.raised
+        radius: 0
+        color: Theme.alpha(Theme.raised, 0.6)
+        border.width: 1
+        border.color: Theme.borderSubtle
         readonly property var cur: WifiService.wifiData.current || ({
         kind: "none"
     })
@@ -183,13 +186,14 @@ MenuPage {
         id: cardIcon
         x: 20
         anchors.verticalCenter: parent.verticalCenter
-        width: 34
+        width: 46
         horizontalAlignment: Text.AlignHCenter
+        textFormat: Text.StyledText
         text: NetworkService.netGlyph(!page.radioOn || wifiCard.kind === "none" ? "none" : wifiCard.kind,
         wifiCard.cur.signal || 0)
         color: !page.radioOn || wifiCard.kind === "none" ? Theme.danger : Theme.highlight
         font.family: Theme.fontFamily
-        font.pixelSize: 30
+        font.pointSize: Theme.pt(18)
         SequentialAnimation on opacity {
         running: wifiCard.connecting
         loops: Animation.Infinite
@@ -218,7 +222,7 @@ MenuPage {
         || "Network")
         color: Theme.text
         font.family: Theme.fontFamily
-        font.pixelSize: 16
+        font.pointSize: Theme.pt(16)
         font.weight: Font.DemiBold
     }
         Text {
@@ -227,7 +231,7 @@ MenuPage {
         text: wifiCard.detail
         color: wifiCard.connecting ? Theme.warning : WifiService.wifiResult === "ok" ? Theme.success : Theme.muted
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pointSize: Theme.pt(12)
     }
     }
     }
@@ -242,7 +246,7 @@ MenuPage {
         delegate: ActionTile {
         required property string modelData
         required property int index
-        glyph: modelData === "refresh" ? "\uf021" : modelData === "disconnect" ? "\uf127" : "\uf011"
+        glyph: modelData === "refresh" ? Theme.g.refresh : modelData === "disconnect" ? Theme.g.unlink : Theme.g.power
         label: modelData === "refresh" ? "Refresh" : modelData === "disconnect" ? "Unlink" : (page.radioOn ? "Disable" :
         "Enable")
         tint: modelData === "refresh" ? Theme.highlight : modelData === "disconnect" ? Theme.warning : (page.radioOn
@@ -267,7 +271,7 @@ MenuPage {
         ""
         color: WifiService.wifiError ? Theme.danger : Theme.muted
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pointSize: Theme.pt(12)
     }
         Text {
         visible: page.wifiList && WifiService.wifiError !== ""
@@ -278,6 +282,6 @@ MenuPage {
         text: WifiService.wifiError
         color: Theme.danger
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pointSize: Theme.pt(12)
     }
     }

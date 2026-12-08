@@ -35,9 +35,9 @@ Item {
         id: lead
         anchors.verticalCenter: parent.verticalCenter
         x: 18
-        text: view.secure ? Theme.cp(0xF033E) : Theme.cp(0xF059F)
+        text: view.secure ? Theme.g.secure : Theme.g.web
         color: view.secure ? Theme.highlight : Theme.muted
-        font.pixelSize: 18
+        font.pointSize: Theme.pt(18)
     }
     // Main domain in full colour; scheme, subdomains and path are dimmed.
     readonly property string dim: Theme.muted.toString()
@@ -79,7 +79,7 @@ Item {
             text: view.styled(view.url)
             color: Theme.text
             font.family: Theme.fontFamily
-            font.pixelSize: 18
+            font.pointSize: Theme.pt(18)
             font.weight: Font.DemiBold
         }
         // Long addresses fade out instead of eliding. (The island's border is a Frame

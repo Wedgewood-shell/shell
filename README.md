@@ -366,10 +366,13 @@ the `input` group). Preview with `quickshell ipc call island gamepad`.
 
 Quickshell with Qt Quick, Wayland layer-shell support, Qt Multimedia, and its
 Bluetooth, Networking, PipeWire and system-tray modules; Niri; NetworkManager
-(`nmcli`); `ip`; `powerprofilesctl`; Python 3; SF Pro Display for text
-(AUR `nerd-fonts-apple-hinted`, built without Nerd patching so the family keeps
-its name); and FiraCode Nerd Font, which fontconfig falls back to for the icon
-glyphs. Changing numbers use tabular figures (`Theme.tabularFigures`).
+(`nmcli`); `ip`; `powerprofilesctl`; Python 3; and Departure Mono for all text and icon glyphs.
+The shell is styled as a terminal to match the ASCII wallpaper: square boxes with
+corner brackets (`Frame`), character meters (`CellMeter`), a text spinner, and text
+glyphs from `Theme.g` instead of icon-font icons (only the hand-drawn wifi, volume
+and battery icons are vector). Departure Mono is a pixel font on an 11 px grid, so
+text sizes go through `Theme.pt(px)`, which snaps to multiples of 8.8 logical px
+(11 device px at the 1.25 output scale) and returns a point size.
 The hyprbeam menu needs `hyprbeamd` (socket-activated user unit) and the
 `hyprbeam` CLI with its `pipe` command in `~/.local/bin/`.
 Actions additionally use Kitty, pavucontrol, the Wedgewood lock screen

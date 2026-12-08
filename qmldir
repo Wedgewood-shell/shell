@@ -61,6 +61,7 @@ GamepadView island/views/GamepadView.qml
 singleton BarMode core/BarMode.qml
 singleton FullscreenBar core/FullscreenBar.qml
 BarModeFollower components/BarModeFollower.qml
+CellMeter components/CellMeter.qml
 Frame components/Frame.qml
 singleton MediaService services/MediaService.qml
 MediaView island/views/MediaView.qml

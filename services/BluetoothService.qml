@@ -63,18 +63,18 @@ Singleton {
     function btGlyph(icon) {
         const i = (icon || "").toLowerCase()
         if (i.indexOf("head") >= 0)
-            return Theme.cp(0xF02CB)
+            return Theme.g.headset
         if (i.indexOf("mouse") >= 0)
-            return Theme.cp(0xF037D)
+            return Theme.g.mouse
         if (i.indexOf("keyboard") >= 0)
-            return Theme.cp(0xF030C)
+            return Theme.g.keyboard
         if (i.indexOf("gaming") >= 0 || i.indexOf("joystick") >= 0)
-            return Theme.cp(0xF02B4)
+            return Theme.g.gamepad
         if (i.indexOf("speaker") >= 0)
-            return Theme.cp(0xF04C3)
+            return Theme.g.speaker
         if (i.indexOf("phone") >= 0)
-            return Theme.cp(0xF03F2)
-        return Theme.cp(0xF00AF)
+            return Theme.g.phone
+        return Theme.g.bluetooth
     }
     Instantiator {
         model: Bluetooth.devices

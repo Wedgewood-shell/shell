@@ -6,7 +6,7 @@ MenuPage {
     id: page
     tiles: true
     title: SessionService.sessionStage === "reboot" ? "Reboot — which kind?" : "Power"
-    glyph: "\uf011"
+    glyph: Theme.g.power
     Connections {
         target: SessionService
         function onSessionStageChanged() {
@@ -19,14 +19,14 @@ MenuPage {
                         {
                             name: "Restart",
                             label: "Restart",
-                            glyph: "\uf021",
+                            glyph: Theme.g.refresh,
                             tint: Theme.warning,
                             act: "restart"
                         },
                         {
                             name: "Firmware restart",
                             label: "Firmware",
-                            glyph: "\uf2db",
+                            glyph: Theme.g.firmware,
                             tint: Theme.purple,
                             act: "firmware"
                         }
@@ -35,35 +35,35 @@ MenuPage {
                     {
                         name: "Exit",
                         label: "Exit",
-                        glyph: "\uf08b",
+                        glyph: Theme.g.logout,
                         tint: Theme.muted,
                         act: "exit"
                     },
                     {
                         name: "Sleep",
                         label: "Sleep",
-                        glyph: "\uf186",
+                        glyph: Theme.g.sleep,
                         tint: Theme.highlight,
                         act: "sleep"
                     },
                     {
                         name: "Lock",
                         label: "Lock",
-                        glyph: "\uf023",
+                        glyph: Theme.g.lock,
                         tint: Theme.text,
                         act: "lock"
                     },
                     {
                         name: "Shutdown",
                         label: "Shutdown",
-                        glyph: "\uf011",
+                        glyph: Theme.g.power,
                         tint: Theme.danger,
                         act: "shutdown"
                     },
                     {
                         name: "Reboot",
                         label: "Reboot",
-                        glyph: "\uf2f1",
+                        glyph: Theme.g.reboot,
                         tint: Theme.warning,
                         act: "reboot"
                     }

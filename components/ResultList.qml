@@ -19,9 +19,17 @@ ListView {
     boundsBehavior: Flickable.StopAtBounds
     highlightMoveDuration: 120
     highlightMoveVelocity: -1
+    // Terminal cursor: a tinted bar with a solid edge (left in lists, round tiles).
     highlight: Rectangle {
-        radius: list.tileMode ? 18 : 10
-        color: Theme.raisedHover
+        color: Theme.alpha(Theme.highlight, 0.14)
+        border.width: list.tileMode ? 1 : 0
+        border.color: Theme.highlight
+        Rectangle {
+            visible: !list.tileMode
+            width: 2
+            height: parent.height
+            color: Theme.highlight
+        }
     }
     delegate: Item {
         id: row
@@ -47,10 +55,12 @@ ListView {
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: Text.AlignHCenter
             visible: !list.tileMode && !!row.modelData.glyph
+            // StyledText: a glyph may dim part of itself (e.g. wifi signal bars).
+            textFormat: Text.StyledText
             text: row.modelData.glyph || ""
             color: row.modelData.tint || Theme.highlight
             font.family: Theme.fontFamily
-            font.pixelSize: 20
+            font.pointSize: Theme.pt(row.modelData.glyphSize || 20)
         }
         Rectangle {
             id: badgeRect
@@ -59,8 +69,8 @@ ListView {
             anchors.rightMargin: 14
             anchors.verticalCenter: parent.verticalCenter
             width: badgeText.implicitWidth + 16
-            height: 22
-            radius: 11
+            height: 18
+            radius: 0
             // badge palette: [fill, border, text]
             readonly property var pal: ({
                                             "2.4 GHz": Theme.badge(Theme.warning)
@@ -83,7 +93,7 @@ ListView {
                 text: row.modelData.badge || ""
                 color: badgeRect.colors[2]
                 font.family: Theme.fontFamily
-                font.pixelSize: 11
+                font.pointSize: Theme.pt(11)
                 font.weight: Font.DemiBold
             }
         }
@@ -100,7 +110,7 @@ ListView {
             text: row.modelData.sub || ""
             color: Theme.muted
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pointSize: Theme.pt(12)
         }
         // square tile layout (capture menu)
         Column {
@@ -112,17 +122,18 @@ ListView {
                 text: row.modelData.glyph || ""
                 color: row.modelData.tint || Theme.highlight
                 font.family: Theme.fontFamily
-                font.pixelSize: 34
+                font.pointSize: Theme.pt(26)
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: list.tile - 16
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
-                text: row.modelData.label || row.modelData.name
+                text: row.ListView.isCurrentItem ? "[" + (row.modelData.label || row.modelData.name) + "]" : (row.modelData.label || row.modelData.name)
+                font.capitalization: Font.AllLowercase
                 color: row.ListView.isCurrentItem ? Theme.text : Theme.foreground
                 font.family: Theme.fontFamily
-                font.pixelSize: 12
+                font.pointSize: Theme.pt(12)
                 font.weight: Font.DemiBold
             }
         }
@@ -137,7 +148,7 @@ ListView {
             text: row.modelData.markup || row.modelData.name
             color: row.ListView.isCurrentItem ? Theme.text : Theme.foreground
             font.family: Theme.fontFamily
-            font.pixelSize: 15
+            font.pointSize: Theme.pt(15)
         }
         HoverFocus {
             anchors.fill: parent

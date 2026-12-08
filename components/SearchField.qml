@@ -5,9 +5,9 @@ import ".."
 TextInput {
     verticalAlignment: TextInput.AlignVCenter
     color: Theme.text
-    passwordCharacter: "•"
+    passwordCharacter: "*"
     selectionColor: Theme.highlight
     font.family: Theme.fontFamily
-    font.pixelSize: 15
+    font.pointSize: Theme.pt(15)
     clip: true
 }

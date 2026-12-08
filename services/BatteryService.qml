@@ -70,13 +70,12 @@ Singleton {
         repeat: true
         onTriggered: root.refresh()
     }
+    // Text battery, e.g. "[██░░]".
     function batteryGlyph(frac) {
-        const icons = ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"]
-        return icons[Math.max(0, Math.min(4, Math.round(frac * 4)))]
+        return "[" + Theme.meter(frac, 4) + "]"
     }
 
     function batteryIcon() {
-        const icons = ["", "", "", "", ""]
-        return icons[Math.min(4, Math.floor(battery / 20))]
+        return batteryGlyph(battery / 100)
     }
 }

@@ -16,7 +16,7 @@ Item {
         color: Theme.text
         font.family: Theme.fontFamily
         font.features: Theme.tabularFigures
-        font.pixelSize: 19
+        font.pointSize: Theme.pt(19)
         font.weight: Font.DemiBold
         opacity: (!view.active) ? 0 : 1
         scale: (!view.active) ? 0.92 : 1

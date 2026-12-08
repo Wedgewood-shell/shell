@@ -9,7 +9,7 @@ import ".."
 MenuPage {
     id: page
     title: actionsFor ? "Actions for " + actionsFor.title : "Search apps, windows, tabs, math…"
-    glyph: actionsFor ? Theme.cp(0xF140B) : Theme.cp(0xF0349)
+    glyph: actionsFor ? Theme.g.actions : Theme.g.search
     // The item whose actions are listed, or null for the results.
     property var actionsFor: null
     // The results query and selection, restored when the actions list closes.
@@ -17,8 +17,8 @@ MenuPage {
     property string savedId: ""
     property string lastQuery: "\u0000"
     readonly property var providerGlyphs: ({
-            "calc": Theme.cp(0xF00EC),
-            "niri": "\uf2d0"
+            "calc": Theme.g.calc,
+            "niri": Theme.g.window
         })
 
     Connections {
@@ -77,13 +77,13 @@ MenuPage {
             const it = actionsFor
             const all = [{
                     name: "Open",
-                    glyph: Theme.cp(0xF03CC),
+                    glyph: Theme.g.command,
                     sub: it.title,
                     item: it,
                     action: null
                 }].concat((it.actions || []).map(a => ({
                                                         name: a.title,
-                                                        glyph: Theme.cp(0xF0142),
+                                                        glyph: Theme.g.right,
                                                         item: it,
                                                         action: a.id
                                                     })))
@@ -94,7 +94,7 @@ MenuPage {
             return [{
                     name: "hyprbeam is unavailable",
                     sub: HyprbeamService.error,
-                    glyph: "\uf071",
+                    glyph: Theme.g.warning,
                     tint: Theme.warning
                 }]
         // Frames for an older query (still arriving) don't belong to this one.

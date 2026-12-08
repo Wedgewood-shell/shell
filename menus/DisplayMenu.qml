@@ -11,7 +11,7 @@ MenuPage {
                                                                                   DisplayService.noExternal
                                                                                   ? "No external display detected" :
                                                                                     "Display layout")
-    glyph: "\uf108"
+    glyph: Theme.g.display
     Connections {
         target: DisplayService
         function onDisplayStageChanged() {
@@ -27,25 +27,25 @@ MenuPage {
                         {
                             name: "Extend left",
                             label: "Left",
-                            glyph: "\uf060",
+                            glyph: Theme.g.left,
                             dir: "left"
                         },
                         {
                             name: "Extend right",
                             label: "Right",
-                            glyph: "\uf061",
+                            glyph: Theme.g.right,
                             dir: "right"
                         },
                         {
                             name: "Extend up",
                             label: "Up",
-                            glyph: "\uf062",
+                            glyph: Theme.g.up,
                             dir: "up"
                         },
                         {
                             name: "Extend down",
                             label: "Down",
-                            glyph: "\uf063",
+                            glyph: Theme.g.down,
                             dir: "down"
                         }
                     ]
@@ -54,7 +54,7 @@ MenuPage {
                         {
                             name: "Internal only",
                             label: "Internal",
-                            glyph: "\uf109",
+                            glyph: Theme.g.laptop,
                             tint: Theme.warning,
                             act: "internal",
                             none: true
@@ -64,33 +64,33 @@ MenuPage {
                     {
                         name: "Previous layout",
                         label: "Previous",
-                        glyph: "\uf0e2",
+                        glyph: Theme.g.rotate,
                         tint: Theme.muted,
                         act: "previous"
                     },
                     {
                         name: "Duplicate",
                         label: "Duplicate",
-                        glyph: "\uf24d",
+                        glyph: Theme.g.mirror,
                         act: "duplicate"
                     },
                     {
                         name: "Extend",
                         label: "Extend",
-                        glyph: "\uf07e",
+                        glyph: Theme.g.extend,
                         act: "extend"
                     },
                     {
                         name: "External only",
                         label: "External",
-                        glyph: "\uf108",
+                        glyph: Theme.g.display,
                         tint: Theme.success,
                         act: "external"
                     },
                     {
                         name: "Internal only",
                         label: "Internal",
-                        glyph: "\uf109",
+                        glyph: Theme.g.laptop,
                         tint: Theme.warning,
                         act: "internal"
                     }

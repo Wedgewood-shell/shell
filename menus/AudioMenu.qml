@@ -10,8 +10,8 @@ MenuPage {
     readonly property bool streamList: section === "playback" || section === "recording"
     readonly property var streams: streamList ? streamRows(recording) : []
     readonly property var stream: streams.find(item => item.key === streamKey)
-    readonly property string speakerGlyph: Theme.cp(0xF057E)
-    readonly property string micGlyph: Theme.cp(0xF036C)
+    readonly property string speakerGlyph: Theme.g.speaker
+    readonly property string micGlyph: Theme.g.mic
     glyph: recording ? micGlyph : speakerGlyph
     title: stream ? stream.name + " — search devices…"
                   : section === "input" ? "Default input — search microphones…"
@@ -57,11 +57,11 @@ MenuPage {
             return [
                 { key: "output", kind: "section", name: "Default output", glyph: speakerGlyph, sub: audioData ? label(defaultDevice(false)) : "" },
                 { key: "input", kind: "section", name: "Default input", glyph: micGlyph, sub: audioData ? label(defaultDevice(true)) : "" },
-                { key: "playback", kind: "section", name: "Playback streams", glyph: Theme.cp(0xF040A), sub: audioData ? String(streamRows(false).length) : "" },
-                { key: "recording", kind: "section", name: "Recording streams", glyph: Theme.cp(0xF044A), sub: audioData ? String(streamRows(true).length) : "" }
+                { key: "playback", kind: "section", name: "Playback streams", glyph: Theme.g.play, sub: audioData ? String(streamRows(false).length) : "" },
+                { key: "recording", kind: "section", name: "Recording streams", glyph: Theme.g.mic, sub: audioData ? String(streamRows(true).length) : "" }
             ]
         }
-        const rows = [{ key: "back", kind: "back", name: "Back", glyph: Theme.cp(0xF004D), sub: "Esc" }]
+        const rows = [{ key: "back", kind: "back", name: "Back", glyph: Theme.g.back, sub: "Esc" }]
         const needle = q.trim().toLowerCase()
         const entries = streamList ? streamRows(recording) : []
         if (streamList && !streamKey)
@@ -71,7 +71,7 @@ MenuPage {
             return rows
         if (stream) {
             rows.push({ key: "mute", kind: "mute", name: stream.entry.mute ? "Unmute stream" : "Mute stream",
-                          glyph: Theme.cp(0xF075F), sub: stream.media === stream.name ? "" : stream.media })
+                          glyph: Theme.g.stream, sub: stream.media === stream.name ? "" : stream.media })
         }
         const current = defaultDevice(recording)
         const target = stream?.entry?.[recording ? "source" : "sink"]
@@ -164,6 +164,6 @@ MenuPage {
                   : "↑ ↓ Navigate    ·    Enter Select    ·    Esc " + (page.section ? "Back" : "Close"))
         color: AudioMenuService.readError || AudioMenuService.actionError ? Theme.danger : Theme.muted
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pointSize: Theme.pt(12)
     }
 }

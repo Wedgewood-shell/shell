@@ -60,7 +60,7 @@ MenuPage {
         y: (islandH - island) / 2 + (art.y - (islandH - island) / 2) * t
         width: island + (art.width - island) * t
         height: width
-        radius: 6 + (Theme.closedRadius - 6) * t
+        radius: 0
         source: MediaService.artSource
         opacity: page.playing ? 1 : 0.6
         Behavior on opacity {
@@ -90,7 +90,7 @@ MenuPage {
             text: MediaService.artist
             color: Theme.muted
             font.family: Theme.fontFamily
-            font.pixelSize: 16
+            font.pointSize: Theme.pt(16)
             font.weight: Font.DemiBold
         }
     }
@@ -101,7 +101,7 @@ MenuPage {
         id: islandTime
         font.family: Theme.fontFamily
         font.features: Theme.tabularFigures
-        font.pixelSize: 15
+        font.pointSize: Theme.pt(15)
         font.weight: Font.DemiBold
         text: Theme.trackTime(MediaService.position) + " / " + Theme.trackTime(MediaService.length)
     }
@@ -122,7 +122,7 @@ MenuPage {
         text: MediaService.title
         color: page.playing || t > 0.5 ? Theme.text : Theme.muted
         font.family: Theme.fontFamily
-        font.pixelSize: 21
+        font.pointSize: Theme.pt(21)
         font.weight: Font.DemiBold
     }
 
@@ -133,18 +133,19 @@ MenuPage {
         anchors.rightMargin: 22
         anchors.verticalCenter: art.verticalCenter
         height: 28
-        spacing: 3
+        spacing: 0
         Repeater {
             model: 5
-            Rectangle {
+            // One block character per bar, its height stepping through ▁▂▃▄▅▆▇█.
+            Text {
                 id: barItem
                 required property int index
                 property real level: 0.2
                 anchors.bottom: parent.bottom
-                width: 4
-                radius: 2
-                height: Math.max(4, eq.height * level)
+                text: "▁▂▃▄▅▆▇█"[Math.max(0, Math.min(7, Math.round(level * 7)))]
                 color: index % 2 ? Theme.highlight : Theme.alpha(Theme.highlight, 0.7)
+                font.family: Theme.fontFamily
+                font.pointSize: Theme.pt(18)
                 Behavior on level {
                     NumberAnimation {
                         duration: 180
@@ -179,7 +180,7 @@ MenuPage {
             color: Theme.muted
             font.family: Theme.fontFamily
             font.features: Theme.tabularFigures
-            font.pixelSize: 13
+            font.pointSize: Theme.pt(13)
             font.weight: Font.DemiBold
         }
         Text {
@@ -192,7 +193,7 @@ MenuPage {
             color: Theme.muted
             font.family: Theme.fontFamily
             font.features: Theme.tabularFigures
-            font.pixelSize: 13
+            font.pointSize: Theme.pt(13)
             font.weight: Font.DemiBold
         }
         Item {
@@ -204,18 +205,12 @@ MenuPage {
             anchors.verticalCenter: parent.verticalCenter
             height: 14
             readonly property real shown: seek.pressed ? seek.value : MediaService.progress
-            Rectangle {
+            CellMeter {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
-                height: seek.containsMouse || seek.pressed ? 6 : 4
-                radius: height / 2
-                color: Theme.raised
-                Rectangle {
-                    width: parent.width * track.shown
-                    height: parent.height
-                    radius: parent.radius
-                    color: page.playing ? Theme.text : Theme.muted
-                }
+                frac: track.shown
+                fill: page.playing ? Theme.text : Theme.muted
+                track: seek.containsMouse || seek.pressed ? Theme.muted : Theme.border
             }
             MouseArea {
                 id: seek
@@ -261,7 +256,7 @@ MenuPage {
                 anchors.centerIn: parent
                 width: 40
                 height: 36
-                radius: 10
+                radius: 0
                 color: Theme.raised
                 opacity: area.containsMouse && control.enabledAction ? 1 : 0
                 Behavior on opacity {
@@ -274,7 +269,7 @@ MenuPage {
                 anchors.centerIn: parent
                 text: control.glyph
                 color: Theme.text
-                font.pixelSize: control.size
+                font.pointSize: Theme.pt(control.size)
                 font.weight: Font.Normal
                 scale: area.pressed ? 0.88 : 1
                 Behavior on scale {
@@ -293,18 +288,17 @@ MenuPage {
             }
         }
         Control {
-            glyph: Theme.cp(0xF045F)    // rewind
+            glyph: Theme.g.prev    // rewind
             enabledAction: page.player !== null && page.player.canGoPrevious
             onTriggered: page.player.previous()
         }
         Control {
-            glyph: page.playing ? Theme.cp(0xF03E4) : Theme.cp(0xF040A)    // pause / play
-            size: 32
+            glyph: page.playing ? Theme.g.pause : Theme.g.play    // pause / play
             enabledAction: page.player !== null && page.player.canTogglePlaying
             onTriggered: page.player.togglePlaying()
         }
         Control {
-            glyph: Theme.cp(0xF0211)    // fast-forward
+            glyph: Theme.g.next    // fast-forward
             enabledAction: page.player !== null && page.player.canGoNext
             onTriggered: page.player.next()
         }

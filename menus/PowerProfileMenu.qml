@@ -6,7 +6,7 @@ MenuPage {
     id: page
     tiles: true
     title: "Power profile"
-    glyph: "\uf0e7"
+    glyph: Theme.g.bolt
 
     function filter(q) {
         return [
@@ -14,7 +14,7 @@ MenuPage {
                         name: "Performance",
                         label: "Performance",
                         sub: "",
-                        glyph: "\uf0e7",
+                        glyph: Theme.g.bolt,
                         tint: Theme.warning,
                         profile: "performance"
                     },
@@ -22,7 +22,7 @@ MenuPage {
                         name: "Balanced",
                         label: "Balanced",
                         sub: "",
-                        glyph: "\uf24e",
+                        glyph: Theme.g.balanced,
                         tint: Theme.highlight,
                         profile: "balanced"
                     },
@@ -30,7 +30,7 @@ MenuPage {
                         name: "Power saver",
                         label: "Power saver",
                         sub: "",
-                        glyph: "\uf06c",
+                        glyph: Theme.g.saver,
                         tint: Theme.success,
                         profile: "power-saver"
                     }

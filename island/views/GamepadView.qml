@@ -28,9 +28,9 @@ Item {
         id: glyph
         anchors.verticalCenter: parent.verticalCenter
         x: 18
-        text: Theme.cp(0xF02B4)
+        text: Theme.g.gamepad
         color: Theme.highlight
-        font.pixelSize: 23
+        font.pointSize: Theme.pt(18)
     }
     Text {
         id: question
@@ -40,7 +40,7 @@ Item {
         text: "Launch Niriplay?"
         color: Theme.text
         font.family: Theme.fontFamily
-        font.pixelSize: 18
+        font.pointSize: Theme.pt(18)
         font.weight: Font.DemiBold
     }
     Row {
@@ -57,7 +57,7 @@ Item {
                 readonly property bool selected: view.choice === index
                 width: 64
                 height: 30
-                radius: height / 2
+                radius: 0
                 color: selected ? Theme.highlight : Theme.raised
                 Behavior on color {
                     ColorAnimation {
@@ -69,7 +69,7 @@ Item {
                     text: option.modelData
                     color: option.selected ? Theme.background : Theme.text
                     font.family: Theme.fontFamily
-                    font.pixelSize: 16
+                    font.pointSize: Theme.pt(16)
                     font.weight: Font.DemiBold
                     Behavior on color {
                         ColorAnimation {

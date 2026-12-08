@@ -35,7 +35,7 @@ Item {
         y: (view.height - size) / 2
         width: size
         height: size
-        radius: 6 + (Theme.closedRadius - 6) * view.collapse
+        radius: 0
         source: MediaService.artSource
         opacity: heroVisible ? (MediaService.playing ? 1 : 0.6) : 0
         Behavior on opacity {
@@ -85,7 +85,7 @@ Item {
             text: MediaService.title
             color: MediaService.playing ? Theme.text : Theme.muted
             font.family: Theme.fontFamily
-            font.pixelSize: 18
+            font.pointSize: Theme.pt(18)
             font.weight: Font.DemiBold
         }
         Rectangle {
@@ -137,7 +137,7 @@ Item {
         color: Theme.muted
         font.family: Theme.fontFamily
         font.features: Theme.tabularFigures
-        font.pixelSize: 15
+        font.pointSize: Theme.pt(15)
         font.weight: Font.DemiBold
     }
 }

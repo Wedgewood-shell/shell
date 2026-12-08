@@ -43,7 +43,7 @@ PanelWindow {
     FontMetrics {
         id: labelMetrics
         font.family: Theme.fontFamily
-        font.pixelSize: 17
+        font.pointSize: Theme.pt(17)
         font.weight: Font.DemiBold
     }
     readonly property int openPillW: 210
@@ -193,7 +193,7 @@ PanelWindow {
     FontMetrics {
         id: titleFont
         font.family: Theme.fontFamily
-        font.pixelSize: 18
+        font.pointSize: Theme.pt(18)
     }
 
     // ---- scene: every window's slot, relative to the pill centre ----
@@ -505,7 +505,7 @@ PanelWindow {
                 text: NiriService.wsLabel(modelData.id)
                 color: d < 0.5 ? Theme.text : Theme.muted
                 font.family: Theme.fontFamily
-                font.pixelSize: 17
+                font.pointSize: Theme.pt(17)
                 font.weight: d < 0.5 ? Font.DemiBold : Font.Normal
             }
         }
@@ -617,7 +617,7 @@ PanelWindow {
                         }
                         opacity: t ? sw.rowFade(rowD) * colFade * slotFade * edgeFade * restFade : 0
                         visible: t !== null && opacity > 0.01
-                        radius: 6 + (Theme.closedRadius - 6) * pp
+                        radius: 0
                         color: sw.mix(sw.tileFill, sw.pillFill, pp)
                         border.width: 1
                         border.color: sw.mix(sw.tileBorder, sw.mix(sw.restBorder, sw.pillBorder, sw.e), pp)
@@ -638,7 +638,7 @@ PanelWindow {
                             text: win ? (win.title || win.app_id || "") : ""
                             color: Theme.text
                             font.family: Theme.fontFamily
-                            font.pixelSize: 18
+                            font.pointSize: Theme.pt(18)
                             elide: Text.ElideRight
                         }
                     }
@@ -676,7 +676,7 @@ PanelWindow {
                 text: sw.shownTitle
                 color: sw.shownWin ? Theme.text : Theme.muted
                 font.family: Theme.fontFamily
-                font.pixelSize: 18
+                font.pointSize: Theme.pt(18)
                 elide: Text.ElideRight
             }
         }

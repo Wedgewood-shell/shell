@@ -46,7 +46,7 @@ Item {
             text: "Initializing Recording"
             color: Theme.text
             font.family: Theme.fontFamily
-            font.pixelSize: 18
+            font.pointSize: Theme.pt(18)
             font.weight: Font.DemiBold
         }
     }
@@ -72,7 +72,7 @@ Item {
             text: "Recording"
             color: Theme.text
             font.family: Theme.fontFamily
-            font.pixelSize: 19
+            font.pointSize: Theme.pt(19)
             font.weight: Font.DemiBold
         }
         Text {
@@ -83,7 +83,7 @@ Item {
             color: Theme.danger
             font.family: Theme.fontFamily
             font.features: Theme.tabularFigures
-            font.pixelSize: 18
+            font.pointSize: Theme.pt(18)
             font.weight: Font.DemiBold
         }
     }

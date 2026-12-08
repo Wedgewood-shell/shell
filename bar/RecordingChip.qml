@@ -49,7 +49,7 @@ Item {
                 color: Theme.danger
                 font.family: Theme.fontFamily
                 font.features: Theme.tabularFigures
-                font.pixelSize: 16
+                font.pointSize: Theme.pt(16)
                 font.weight: Font.DemiBold
             }
         }

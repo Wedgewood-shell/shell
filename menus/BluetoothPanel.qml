@@ -150,60 +150,9 @@ Item {
     }
 
     // ---- square button ----
-    component BtButton: Rectangle {
-        id: b
-        property string glyph: ""
-        property string label: ""
-        property color tint: Theme.text
-        property bool focused: false
-        property bool active: false
-        property bool spinning: false
-        signal clicked
+    component BtButton: ActionTile {
         implicitWidth: panel.btnSize
         implicitHeight: panel.btnSize
-        radius: 8
-        color: hov.containsMouse || focused ? Theme.raisedHover : (active ? Theme.raisedActive : Theme.raised)
-        border.width: focused ? 2 : 0
-        border.color: Theme.highlight
-        Behavior on color {
-            ColorAnimation {
-                duration: 100
-            }
-        }
-        Column {
-            anchors.centerIn: parent
-            spacing: 3
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: b.glyph
-                color: b.tint
-                font.family: Theme.fontFamily
-                font.pixelSize: 24
-                RotationAnimator on rotation {
-                    running: b.spinning
-                    loops: Animation.Infinite
-                    from: 0
-                    to: 360
-                    duration: 1100
-                }
-                onRotationChanged: if (!b.spinning && rotation !== 0)
-                                       rotation = 0
-            }
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: b.label
-                color: Theme.foreground
-                font.family: Theme.fontFamily
-                font.pixelSize: 10
-                font.weight: Font.DemiBold
-            }
-        }
-        MouseArea {
-            id: hov
-            anchors.fill: parent
-            hoverEnabled: true
-            onClicked: b.clicked()
-        }
     }
 
     // ---- connected devices grid ----
@@ -220,7 +169,7 @@ Item {
             text: !panel.on ? "Bluetooth is off" : "No devices connected"
             color: Theme.muted
             font.family: Theme.fontFamily
-            font.pixelSize: 13
+            font.pointSize: Theme.pt(13)
         }
 
         Grid {
@@ -253,45 +202,26 @@ Item {
                         Rectangle {
                             anchors.fill: parent
                             anchors.margins: 5
-                            radius: width / 2
-                            color: Theme.raised
+                            radius: 0
+                            color: Theme.alpha(Theme.raised, 0.6)
+                            border.width: 1
+                            border.color: Theme.borderSubtle
                         }
-                        Canvas {
-                            id: ring
+                        // Battery traced around the square, like the island's progress.
+                        PerimeterProgress {
                             anchors.fill: parent
                             visible: dev.hasBat
-                            property real frac: dev.bat
-                            onFracChanged: requestPaint()
-                            Connections {
-                                target: dev
-                                function onBatColorChanged() {
-                                    ring.requestPaint()
-                                }
-                            }
-                            onPaint: {
-                                const ctx = getContext("2d")
-                                ctx.reset()
-                                const c = width / 2, r = c - 3
-                                ctx.lineWidth = 4
-                                ctx.lineCap = "round"
-                                ctx.strokeStyle = Theme.raised
-                                ctx.beginPath()
-                                ctx.arc(c, c, r, 0, Math.PI * 2)
-                                ctx.stroke()
-                                if (frac > 0) {
-                                    ctx.strokeStyle = dev.batColor
-                                    ctx.beginPath()
-                                    ctx.arc(c, c, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac)
-                                    ctx.stroke()
-                                }
-                            }
+                            radius: 0
+                            lineWidth: 3
+                            value: dev.bat
+                            color: dev.batColor
                         }
                         Text {
                             anchors.centerIn: parent
                             text: BluetoothService.btGlyph(dev.modelData.icon)
                             color: Theme.text
                             font.family: Theme.fontFamily
-                            font.pixelSize: 26
+                            font.pointSize: Theme.pt(26)
                         }
                     }
                     Text {
@@ -303,7 +233,7 @@ Item {
                         text: dev.modelData.name || dev.modelData.deviceName
                         color: Theme.text
                         font.family: Theme.fontFamily
-                        font.pixelSize: 11
+                        font.pointSize: Theme.pt(11)
                         font.weight: Font.DemiBold
                     }
                     Text {
@@ -314,7 +244,7 @@ Item {
                         color: Theme.muted
                         font.family: Theme.fontFamily
                         font.features: Theme.tabularFigures
-                        font.pixelSize: 10
+                        font.pointSize: Theme.pt(10)
                     }
                 }
             }
@@ -332,7 +262,7 @@ Item {
             delegate: BtButton {
                 required property string modelData
                 required property int index
-                glyph: modelData === "disable" ? "" : modelData === "scan" ? "" : ""
+                glyph: modelData === "disable" ? Theme.g.power : modelData === "scan" ? Theme.g.scan : "(o)"
                 label: modelData === "disable" ? (panel.on ? "Disable" : "Enable") : modelData === "scan" ? (
                                                                                                                 panel.scanning
                                                                                                                 ? "Stop" :
@@ -366,7 +296,7 @@ Item {
             text: "Searching for devices…"
             color: Theme.muted
             font.family: Theme.fontFamily
-            font.pixelSize: 12
+            font.pointSize: Theme.pt(12)
         }
         ListView {
             id: rlist
@@ -377,8 +307,13 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
             highlightMoveDuration: 100
             highlight: Rectangle {
-                radius: 8
-                color: panel.zone === "list" ? Theme.raisedHover : "transparent"
+                color: panel.zone === "list" ? Theme.alpha(Theme.highlight, 0.14) : "transparent"
+                Rectangle {
+                    width: 2
+                    height: parent.height
+                    color: Theme.highlight
+                    visible: panel.zone === "list"
+                }
             }
             delegate: Item {
                 id: row
@@ -394,7 +329,7 @@ Item {
                     text: BluetoothService.btGlyph(row.modelData.icon)
                     color: Theme.highlight
                     font.family: Theme.fontFamily
-                    font.pixelSize: 18
+                    font.pointSize: Theme.pt(18)
                 }
                 Text {
                     x: 56
@@ -404,7 +339,7 @@ Item {
                     text: row.modelData.name || row.modelData.deviceName
                     color: Theme.text
                     font.family: Theme.fontFamily
-                    font.pixelSize: 14
+                    font.pointSize: Theme.pt(14)
                 }
                 Text {
                     anchors.right: parent.right
@@ -413,7 +348,7 @@ Item {
                     text: row.modelData.pairing ? "Pairing…" : row.modelData.paired ? "Paired" : "New"
                     color: row.modelData.pairing ? Theme.warning : row.modelData.paired ? Theme.success : Theme.muted
                     font.family: Theme.fontFamily
-                    font.pixelSize: 11
+                    font.pointSize: Theme.pt(11)
                 }
                 HoverFocus {
                     anchors.fill: parent

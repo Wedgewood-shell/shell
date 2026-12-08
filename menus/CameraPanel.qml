@@ -101,7 +101,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            radius: 17
+            radius: 0
             color: Theme.background
         }
 
@@ -112,7 +112,7 @@ Item {
             layer.enabled: true
             Rectangle {
                 anchors.fill: parent
-                radius: 17
+                radius: 0
             }
         }
 
@@ -135,7 +135,7 @@ Item {
         Rectangle {
             id: flashRect
             anchors.fill: parent
-            radius: 17
+            radius: 0
             color: "white"
             opacity: 0
             NumberAnimation on opacity {
@@ -155,7 +155,7 @@ Item {
             text: "No camera found"
             color: Theme.muted
             font.family: Theme.fontFamily
-            font.pixelSize: 14
+            font.pointSize: Theme.pt(14)
         }
     }
 }

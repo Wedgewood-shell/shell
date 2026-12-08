@@ -2,20 +2,23 @@ import QtQuick
 import Quickshell
 import ".."
 
+// Square terminal button: a text glyph over a lowercase label; focus brackets the label.
 Rectangle {
     id: btn
     property string glyph: ""
     property string label: ""
     property bool focused: false
     property bool spinning: false
+    // On (e.g. scanning, discoverable): a tinted fill.
+    property bool active: false
     property color tint: Theme.text
+    readonly property bool lit: hover.containsMouse || focused
     signal clicked
     implicitWidth: 74
     implicitHeight: 74
-    radius: 8
-    color: hover.containsMouse || focused ? Theme.raisedHover : Theme.raised
-    border.width: focused ? 2 : 0
-    border.color: Theme.highlight
+    color: lit ? Theme.alpha(Theme.highlight, 0.14) : active ? Theme.alpha(Theme.highlight, 0.08) : Theme.alpha(Theme.raised, 0.6)
+    border.width: 1
+    border.color: focused ? Theme.highlight : lit ? Theme.border : Theme.borderSubtle
     Behavior on color {
         ColorAnimation {
             duration: 100
@@ -23,31 +26,29 @@ Rectangle {
     }
     Column {
         anchors.centerIn: parent
-        spacing: 3
+        spacing: 6
         Text {
-            id: btnGlyph
             anchors.horizontalCenter: parent.horizontalCenter
-            text: btn.glyph
+            text: btn.spinning ? Theme.spinnerFrames[spinTimer.frame % Theme.spinnerFrames.length] : btn.glyph
             color: btn.tint
             font.family: Theme.fontFamily
-            font.pixelSize: 24
-            RotationAnimator on rotation {
+            font.pointSize: Theme.pt(18)
+            Timer {
+                id: spinTimer
+                property int frame: 0
+                interval: 120
+                repeat: true
                 running: btn.spinning
-                loops: Animation.Infinite
-                from: 0
-                to: 360
-                duration: 900
+                onTriggered: frame++
             }
-            onRotationChanged: if (!btn.spinning && rotation !== 0)
-                                   rotation = 0
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: btn.label
-            color: Theme.foreground
+            text: btn.focused ? "[" + btn.label + "]" : btn.label
+            color: btn.focused ? Theme.text : Theme.foreground
             font.family: Theme.fontFamily
-            font.pixelSize: 10
-            font.weight: Font.DemiBold
+            font.pointSize: Theme.pt(9)
+            font.capitalization: Font.AllLowercase
         }
     }
     MouseArea {

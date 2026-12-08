@@ -109,7 +109,7 @@ Item {
         text: view.primary
         font.family: Theme.fontFamily
         font.features: Theme.tabularFigures
-        font.pixelSize: 19
+        font.pointSize: Theme.pt(19)
         font.weight: Font.DemiBold
     }
     Text {
@@ -117,7 +117,7 @@ Item {
         visible: false
         text: view.caption
         font.family: Theme.fontFamily
-        font.pixelSize: 18
+        font.pointSize: Theme.pt(18)
     }
 
     component Slot: Item {
@@ -190,29 +190,18 @@ Item {
                             easing.type: Easing.OutCubic
                         }
                     }
-                    Text {
+                    BatteryIndicator {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: BatteryService.onBat ? BatteryService.batteryIcon() : "\uf240"
-                        color: BatteryService.onBat ? (BatteryService.battery <= 15 ? Theme.danger : Theme.text) : Theme.success
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 22
-                    }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        visible: !BatteryService.onBat
-                        text: "\uf0e7"
-                        color: Theme.warning
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 21
+                        bodyHeight: 18
                     }
                 }
                 Text {
                     id: brightnessIcon
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Theme.cp(BrightnessService.briFrac < 0.34 ? 0xF00DE : BrightnessService.briFrac < 0.67 ? 0xF00DF : 0xF00E0)
+                    text: Theme.g.brightness
                     color: Theme.warning
                     font.family: Theme.fontFamily
-                    font.pixelSize: 22
+                    font.pointSize: Theme.pt(18)
                     opacity: view.kind === "brightness" ? 1 : 0
                     scale: view.kind === "brightness" ? 1 : 0.8
                     Behavior on opacity {
@@ -238,7 +227,7 @@ Item {
                         }
                     }
                     font.family: Theme.fontFamily
-                    font.pixelSize: 23
+                    font.pointSize: Theme.pt(18)
                     opacity: view.kind === "bluetooth" ? 1 : 0
                     scale: view.kind === "bluetooth" ? 1 : 0.8
                     Behavior on opacity {
@@ -256,6 +245,7 @@ Item {
                 Text {
                     id: netIcon
                     anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.StyledText
                     text: NetworkService.netGlyph(NetworkService.netEvHotspot && NetworkService.netEvKind !== "none" ? "hotspot" : NetworkService.netEvKind, NetworkService.netEvSignal)
                     color: view.netUp ? Theme.highlight : Theme.danger
                     Behavior on color {
@@ -264,7 +254,7 @@ Item {
                         }
                     }
                     font.family: Theme.fontFamily
-                    font.pixelSize: 23
+                    font.pointSize: Theme.pt(18)
                     opacity: view.kind === "network" ? 1 : 0
                     scale: view.kind === "network" ? 1 : 0.8
                     Behavior on opacity {
@@ -286,35 +276,16 @@ Item {
         Slot {
             target: view.meterTarget
             animate: view.opacity > 0.5
-            Rectangle {
+            CellMeter {
                 x: view.gap
                 anchors.verticalCenter: parent.verticalCenter
                 width: 150
-                height: 6
-                radius: 3
-                color: Theme.raised
+                frac: view.frac
+                fill: view.meterColor
                 opacity: view.hasMeter ? 1 : 0
                 Behavior on opacity {
                     NumberAnimation {
                         duration: Theme.fadeDuration
-                    }
-                }
-                Rectangle {
-                    height: parent.height
-                    radius: 3
-                    width: parent.width * view.frac
-                    color: view.meterColor
-                    Behavior on width {
-                        enabled: view.opacity > 0.5
-                        NumberAnimation {
-                            duration: 300
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: 200
-                        }
                     }
                 }
             }
@@ -335,7 +306,7 @@ Item {
                 opacity: view.swap
                 font.family: Theme.fontFamily
                 font.features: Theme.tabularFigures
-                font.pixelSize: 19
+                font.pointSize: Theme.pt(19)
                 font.weight: Font.DemiBold
             }
         }
@@ -358,7 +329,7 @@ Item {
                     }
                 }
                 font.family: Theme.fontFamily
-                font.pixelSize: 18
+                font.pointSize: Theme.pt(18)
             }
         }
 
@@ -377,14 +348,14 @@ Item {
                     text: BatteryService.batteryGlyph(view.btHasBat ? view.btDev.battery : 0)
                     color: Theme.text
                     font.family: Theme.fontFamily
-                    font.pixelSize: 19
+                    font.pointSize: Theme.pt(19)
                 }
                 Text {
                     text: view.kind === "bluetooth" ? (view.btHasBat ? Math.round(view.btDev.battery * 100) + "%" : "") : NetworkService.netEvSignal + "%"
                     color: view.kind === "bluetooth" ? Theme.text : Theme.muted
                     font.family: Theme.fontFamily
                     font.features: Theme.tabularFigures
-                    font.pixelSize: 18
+                    font.pointSize: Theme.pt(18)
                 }
             }
         }

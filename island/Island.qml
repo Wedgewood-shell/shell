@@ -46,27 +46,23 @@ Pill {
             ctx.clearRect(0, 0, width, height)
             if (edge === "")
                 return
-            const w = width - 2
-            const h = height - 2
-            const r = Math.min(Theme.closedRadius, w / 2, h / 2)
-            if (r <= 0)
-                return
-            ctx.translate(1, 1)
+            // Square island: light the whole active side.
+            const w = width, h = height
             ctx.beginPath()
             if (edge === "left") {
-                ctx.arc(r, h - r, r, 3 * Math.PI / 4, Math.PI)
-                ctx.arc(r, r, r, Math.PI, 5 * Math.PI / 4)
+                ctx.moveTo(1, 0)
+                ctx.lineTo(1, h)
             } else if (edge === "right") {
-                ctx.arc(w - r, r, r, -Math.PI / 4, 0)
-                ctx.arc(w - r, h - r, r, 0, Math.PI / 4)
+                ctx.moveTo(w - 1, 0)
+                ctx.lineTo(w - 1, h)
             } else if (edge === "top") {
-                ctx.arc(r, r, r, 5 * Math.PI / 4, 3 * Math.PI / 2)
-                ctx.arc(w - r, r, r, 3 * Math.PI / 2, 7 * Math.PI / 4)
+                ctx.moveTo(0, 1)
+                ctx.lineTo(w, 1)
             } else {
-                ctx.arc(w - r, h - r, r, Math.PI / 4, Math.PI / 2)
-                ctx.arc(r, h - r, r, Math.PI / 2, 3 * Math.PI / 4)
+                ctx.moveTo(0, h - 1)
+                ctx.lineTo(w, h - 1)
             }
-            ctx.lineCap = "round"
+            ctx.lineCap = "butt"
             ctx.strokeStyle = Theme.alpha(Theme.highlight, 0.30)
             ctx.lineWidth = 5
             ctx.stroke()

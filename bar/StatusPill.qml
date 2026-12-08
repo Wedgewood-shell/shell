@@ -14,24 +14,24 @@ Pill {
         spacing: 21
 
         IconLabel {
-            font.pixelSize: Theme.barFontSize
+            font.pointSize: Theme.pt(Theme.barFontSize)
             visible: SystemService.showCpu
             anchors.verticalCenter: parent.verticalCenter
-            text: SystemService.cpuUsage + "%"
+            text: "cpu " + SystemService.cpuUsage + "%"
             color: Theme.warning
         }
         IconLabel {
-            font.pixelSize: Theme.barFontSize
+            font.pointSize: Theme.pt(Theme.barFontSize)
             visible: SystemService.showMem
             anchors.verticalCenter: parent.verticalCenter
-            text: Theme.cp(0xF035B) + " " + SystemService.memUsage + "%"
+            text: Theme.g.memory + " " + SystemService.memUsage + "%"
             color: Theme.warning
         }
         IconLabel {
-            font.pixelSize: Theme.barFontSize
+            font.pointSize: Theme.pt(Theme.barFontSize)
             visible: SystemService.showTemp
             anchors.verticalCenter: parent.verticalCenter
-            text: (SystemService.tempC >= 90 ? Theme.cp(0xF0E01) : Theme.cp(0xF050F)) + " " + SystemService.tempC + "°"
+            text: (SystemService.tempC >= 90 ? Theme.g.hot : Theme.g.temp) + " " + SystemService.tempC + "°"
             color: SystemService.tempC >= 90 ? Theme.danger : Theme.success
         }
         Row {
@@ -44,7 +44,7 @@ Pill {
                 color: NetworkService.netKind === "none" ? Theme.danger : NetworkService.noInternet ? Theme.warning : Theme.foreground
             }
             IconLabel {
-            font.pixelSize: Theme.barFontSize
+            font.pointSize: Theme.pt(Theme.barFontSize)
                 visible: NetworkService.noInternet
                 anchors.verticalCenter: parent.verticalCenter
                 text: "!"

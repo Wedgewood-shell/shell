@@ -5,7 +5,7 @@ import ".."
 MenuPage {
     id: page
     title: "Search applications…"
-    glyph: Theme.cp(0xF0349)
+    glyph: Theme.g.search
     readonly property int appCount: DesktopEntries.applications.values.length
     onAppCountChanged: refresh()
     function filter(q) {

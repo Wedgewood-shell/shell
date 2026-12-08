@@ -32,9 +32,9 @@ Item {
         id: lead
         anchors.verticalCenter: parent.verticalCenter
         x: 18
-        text: view.kind === "say" ? Theme.cp(0xF057E) : view.kind === "listen" ? Theme.cp(0xF036C) : view.kind === "notice" ? Theme.cp(0xF0026) : Theme.cp(0xF012C)
+        text: view.kind === "say" ? Theme.g.say : view.kind === "listen" ? Theme.g.listen : view.kind === "notice" ? Theme.g.notice : Theme.g.done
         color: view.listening ? Theme.danger : view.kind === "notice" ? Theme.muted : Theme.highlight
-        font.pixelSize: 19
+        font.pointSize: Theme.pt(19)
         SequentialAnimation on opacity {
             running: view.active && view.listening
             loops: Animation.Infinite
@@ -86,7 +86,7 @@ Item {
             text: box.shown
             color: view.text.length > 0 || !view.listening ? Theme.text : Theme.muted
             font.family: Theme.fontFamily
-            font.pixelSize: 18
+            font.pointSize: Theme.pt(18)
             font.weight: Font.DemiBold
             // listen: stick to the newest words; otherwise follow the marquee.
             x: box.overflow <= 0 ? 0 : view.listening ? -box.overflow : -box.scrollX

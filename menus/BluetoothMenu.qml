@@ -4,7 +4,7 @@ import ".."
 
 MenuPage {
     title: "Bluetooth"
-    glyph: "\uf293"
+    glyph: Theme.g.bluetooth
     inputReadOnly: true
     showResults: false
     contentWidth: 600

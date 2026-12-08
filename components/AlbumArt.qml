@@ -6,7 +6,7 @@ import ".."
 ClippingRectangle {
     id: art
     property string source: ""
-    radius: 6
+    radius: 0
     color: Theme.raised
 
     Image {
@@ -29,9 +29,9 @@ ClippingRectangle {
     IconLabel {
         anchors.centerIn: parent
         visible: image.status !== Image.Ready
-        text: Theme.cp(0xF075A)    // music note
+        text: Theme.g.note    // music note
         color: Theme.muted
-        font.pixelSize: Math.round(art.height * 0.55)
+        font.pointSize: Theme.pt(Math.round(art.height * 0.55))
         font.weight: Font.Normal
     }
 }

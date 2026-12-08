@@ -345,7 +345,7 @@ PanelWindow {
                     text: (win.page ? win.page.glyph : "")
                     color: win.page ? win.page.glyphColor : Theme.highlight
                     font.family: Theme.fontFamily
-                    font.pixelSize: win.inPlace ? 18 : 17
+                    font.pointSize: Theme.pt(win.inPlace ? 18 : 17)
                     font.weight: win.inPlace ? Font.DemiBold : Font.Normal
                 }
                 Item {
@@ -361,7 +361,7 @@ PanelWindow {
                         font.weight: (win.page && win.page.tiles) ? Font.DemiBold : Font.Normal
                         color: Theme.muted
                         font.family: Theme.fontFamily
-                        font.pixelSize: win.inPlace ? 18 : 15
+                        font.pointSize: Theme.pt(win.inPlace ? 18 : 15)
                     }
                     // Inline autocompletion (MenuPage.completion), drawn as selected text
                     // after the cursor; the field itself holds only what was typed.
@@ -386,7 +386,7 @@ PanelWindow {
                         anchors.fill: parent
                         onTextChanged: if (!win.previewing)
                             win.typed = text
-                        font.pixelSize: win.inPlace ? 18 : 15
+                        font.pointSize: Theme.pt(win.inPlace ? 18 : 15)
                         font.weight: win.inPlace ? Font.DemiBold : Font.Normal
                         readOnly: (win.page && win.page.inputReadOnly)
                         echoMode: (win.page && win.page.password) ? TextInput.Password : TextInput.Normal

@@ -94,10 +94,12 @@ PanelWindow {
                 width: body.width
                 height: sl.rowH
                 y: (SwitcherController.selectedIndex - sl.scroll) * sl.rowH
-                radius: Theme.closedRadius - 2
-                color: Theme.raisedHover
-                border.width: 1
-                border.color: Theme.alpha(Theme.highlight, 0.75)
+                color: Theme.alpha(Theme.highlight, 0.14)
+                Rectangle {
+                    width: 2
+                    height: parent.height
+                    color: Theme.highlight
+                }
                 Behavior on y {
                     NumberAnimation {
                         duration: 160
@@ -134,7 +136,7 @@ PanelWindow {
                         text: row.entry ? row.entry.name : (row.modelData.app_id || "")
                         color: Theme.muted
                         font.family: Theme.fontFamily
-                        font.pixelSize: 15
+                        font.pointSize: Theme.pt(9)
                         elide: Text.ElideRight
                         horizontalAlignment: Text.AlignRight
                     }
@@ -145,7 +147,7 @@ PanelWindow {
                         text: row.modelData.title || row.modelData.app_id || ""
                         color: row.current ? Theme.text : Theme.alpha(Theme.text, 0.75)
                         font.family: Theme.fontFamily
-                        font.pixelSize: 17
+                        font.pointSize: Theme.pt(17)
                         font.weight: row.current ? Font.DemiBold : Font.Normal
                         elide: Text.ElideRight
                     }

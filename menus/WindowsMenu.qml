@@ -5,7 +5,7 @@ import ".."
 MenuPage {
     id: page
     title: "Search windows…"
-    glyph: "\uf2d0"
+    glyph: Theme.g.window
     readonly property var windowAliases: ({
                                               "zapfast": "whatsapp"
                                           })

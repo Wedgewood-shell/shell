@@ -32,8 +32,8 @@ Singleton {
 
     function volumeIcon() {
         if (muted)
-            return Theme.cp(0xF075F)
-        return volume < 0.34 ? Theme.cp(0xF057F) : volume < 0.67 ? Theme.cp(0xF0580) : Theme.cp(0xF057E)
+            return "×"
+        return volume < 0.34 ? "◄" : volume < 0.67 ? "◄)" : "◄))"
     }
 
     signal changed

@@ -7,13 +7,107 @@ import ".."
 Singleton {
     id: root
 
-    // Nerd Font icon glyphs (Theme.cp, "\uf…") aren't in SF Pro; fontconfig falls back
-    // to FiraCode Nerd Font, the only installed font that has them.
-    readonly property string fontFamily: "SF Pro Display"
-    // SF Pro digits are proportional; use on changing numbers (clock, percentages).
+    // A terminal look to match the ASCII wallpaper: one pixel monospace font, square
+    // corners, and text glyphs (Theme.g) instead of icon-font icons. The hand-drawn
+    // wifi, volume and battery icons (NetIcon, VolumeIcon, BatteryIndicator) stay.
+    readonly property string fontFamily: "Departure Mono"
+    // Monospace already; kept for the call sites that ask for steady digits.
     readonly property var tabularFigures: ({
             "tnum": 1
         })
+    // Departure Mono is drawn on an 11 px grid, which at the 1.25 output scale is
+    // 8.8 logical px. Text sizes snap to multiples of it so the font's pixels land on
+    // device pixels (anything else smears). font.pixelSize is an int, so this returns
+    // a point size (96 dpi: px = pt * 4/3). Use: font.pointSize: Theme.pt(18).
+    readonly property real fontGrid: 8.8
+    function pt(px) {
+        return Math.max(1, Math.round(px / fontGrid)) * fontGrid * 0.75
+    }
+    // Width of one character cell at a snapped size (advance 7 of the 11 px grid).
+    function cell(px) {
+        return Math.max(1, Math.round(px / fontGrid)) * fontGrid * 7 / 11
+    }
+    // Text glyphs standing in for icons. All are in Departure Mono, at most two cells.
+    readonly property var g: ({
+            "search": ">",
+            "apps": ">",
+            "command": "$",
+            "calc": "=",
+            "actions": "»",
+            "window": "□",
+            "windows": "▚",
+            "display": "▀",
+            "laptop": "▁",
+            "left": "←",
+            "right": "→",
+            "up": "↑",
+            "down": "↓",
+            "mirror": "◁▷",
+            "rotate": "↱",
+            "extend": "▀▀",
+            "lock": "#",
+            "unlock": "_",
+            "secure": "#",
+            "web": "@",
+            "history": "~",
+            "bookmark": "★",
+            "warning": "!",
+            "power": "(|)",
+            "reboot": "↰",
+            "sleep": "zZ",
+            "logout": "←]",
+            "hibernate": "▁z",
+            "firmware": "√",
+            "refresh": "↰",
+            "unlink": "╳",
+            "bolt": "▲",
+            "balanced": "≈",
+            "saver": "▼",
+            "speaker": "◄)",
+            "mic": "Ψ",
+            "play": "►",
+            "pause": "▌▌",
+            "stop": "■",
+            "prev": "◄◄",
+            "next": "►►",
+            "record": "▪",
+            "note": "♪",
+            "stream": "♫",
+            "back": "←",
+            "camera": "[o]",
+            "screenshot": "[■]",
+            "video": "[►]",
+            "region": "┌┘",
+            "bluetooth": "ß",
+            "gamepad": "♦",
+            "headset": "Ω",
+            "phone": "▐",
+            "keyboard": "⌘",
+            "mouse": "◊",
+            "device": "∙",
+            "wifi": "≈",
+            "ethernet": "╬",
+            "offline": "×",
+            "hotspot": "▐",
+            "memory": "mem",
+            "temp": "t",
+            "hot": "t!",
+            "brightness": "✦",
+            "listen": "▪",
+            "say": "◄)",
+            "notice": "i",
+            "done": "√",
+            "check": "√",
+            "plus": "+",
+            "scan": "◌"
+        })
+    // Character meter, e.g. "█████░░░░░": `cells` wide, `frac` filled.
+    function meter(frac, cells) {
+        const n = Math.max(0, Math.min(cells, Math.round(frac * cells)))
+        return "█".repeat(n) + "░".repeat(cells - n)
+    }
+    // Text spinner frames (Spinner.qml).
+    readonly property var spinnerFrames: ["▖", "▘", "▝", "▗"]
 
     // Elapsed seconds as mm:ss (h:mm:ss from an hour).
     function clockTime(secs) {
@@ -111,8 +205,9 @@ Singleton {
     function compactTopFor(h, dpr) {
         return px((compactBarHeight - compactLength(h, dpr)) / 2, dpr)
     }
-    readonly property int closedRadius: 12
-    readonly property int openRadius: 18
+    // Square corners: terminal boxes. (The morph code still interpolates radii.)
+    readonly property int closedRadius: 0
+    readonly property int openRadius: 0
     readonly property int fadeDuration: 180
     readonly property int morphDuration: 400
     // Snap to the physical pixel grid. dpr must be the window's devicePixelRatio
