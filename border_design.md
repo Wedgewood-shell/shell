@@ -113,7 +113,7 @@ rest costs nothing per frame.
 
 Application windows get the same frame from the compositor (sortedcord niri fork), set in
 `niri/config.kdl`. The rule is niri's `border` (1 px, `color8` on every window, `color1` when
-urgent), and the brackets are `layout { corner-brackets }` (`color4` at 90 %, 7 px arms, 2 px
+urgent), and the brackets are `layout { corner-brackets }` (`color4` at 90 %, 14 px arms, 2 px
 thick) on the focused window only. They sweep clockwise when a window opens or gains focus, and
 anticlockwise over the 150 ms close animation, scaling and fading with the closing window.
 Like the focus ring, they fade out with smart borders (`full-width-to-edges`) and are hidden on
