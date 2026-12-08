@@ -29,6 +29,8 @@ PanelWindow {
     Connections {
         target: OverlayController
         function onLauncherModeChanged() {
+            if (win.open)
+                pillFrame.sweep(1)
             if (win.open && win.visible && win.shownMode !== OverlayController.launcherMode)
                 switchAnimation.restart()
             else {
@@ -181,6 +183,7 @@ PanelWindow {
     onPageChanged: if (open)
         prepare()
     onOpenChanged: {
+        pillFrame.sweep(open ? 1 : -1)
         hoverSeen = false
         addressHadKeyboard = open && keyboardActive
         if (open)
@@ -249,7 +252,12 @@ PanelWindow {
         width: geometry.width
         height: geometry.height
         opacity: 1
-        Frame {}
+        // The corner brackets spin round the border: clockwise as the menu opens or
+        // switches page (including editing the address and expanding the player),
+        // anticlockwise as it closes.
+        Frame {
+            id: pillFrame
+        }
         // Closes a hover-opened menu shortly after the pointer leaves it (allowing a
         // moment for the pointer to enter the newly mapped surface).
         HoverHandler {

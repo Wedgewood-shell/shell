@@ -5,6 +5,12 @@ import ".."
 // a view draws inside (edge fades, marquee masks, backgrounds) then can never cover
 // or fade the border. Put it inside the pill and give the pill border.width: 0.
 // Terminal box: a thin square rule with brighter corner brackets (┌ ┐ └ ┘).
+//
+// sweep(dir) spins the brackets: each one lets go of its corner, stretches out while it
+// travels round the border (clockwise for dir 1, anticlockwise for -1) and contracts
+// again as it lands on a corner `sweepCorners` along. The brackets
+// are segments of the perimeter (centred on a corner, `cornerLength` each way), drawn
+// as one rectangle per edge they cover, so they stay crisp and follow resizes.
 Rectangle {
     id: frame
     anchors.fill: parent
@@ -19,28 +25,87 @@ Rectangle {
     property color cornerColor: Theme.alpha(Theme.highlight, 0.9)
     property real cornerLength: 7
     property real cornerWidth: 2
+    // How far each segment stretches (each way) at the middle of a sweep, as a share
+    // of the perimeter.
+    property real sweepReach: 0.11
+    property int sweepDuration: Theme.morphDuration + 300
+    // Corners travelled per sweep (2 = half a lap).
+    property int sweepCorners: 2
+    property int direction: 1
+
+    // 0..1 through a sweep; 0 (and 1) is the resting brackets.
+    property real phase: 0
+    function sweep(dir) {
+        if (!corners)
+            return
+        // A reversal restarts the spin the other way.
+        const d = dir === -1 ? -1 : 1
+        if (sweepAnimation.running && d !== direction)
+            sweepAnimation.stop()
+        direction = d
+        // A sweep already under way keeps going from where it is.
+        if (sweepAnimation.running)
+            return
+        phase = 0
+        sweepAnimation.start()
+    }
+    NumberAnimation {
+        id: sweepAnimation
+        target: frame
+        property: "phase"
+        from: 0
+        to: 1
+        duration: frame.sweepDuration
+        onFinished: frame.phase = 0
+    }
+
+    readonly property real w: width
+    readonly property real h: height
+    readonly property real perimeter: 2 * (w + h)
+    // Corners along the perimeter, clockwise from the top-left.
+    readonly property var cornerAt: [0, w, w + h, 2 * w + h, perimeter]
+    // Perimeter position `f` corners round from the top-left (fractional, any sign).
+    function cornerPos(f) {
+        const k = Math.floor(f), i = ((k % 4) + 4) % 4
+        return cornerAt[i] + (cornerAt[i + 1] - cornerAt[i]) * (f - k)
+    }
+    // Eased progress round the border, and the stretch (0 at rest, 1 mid-sweep).
+    readonly property real move: phase < 0.5 ? 4 * phase * phase * phase : 1 - Math.pow(-2 * phase + 2, 3) / 2
+    readonly property real stretch: Math.sin(Math.PI * phase)
+    readonly property real halfLength: Math.min(cornerLength + (perimeter * sweepReach - cornerLength) * stretch, perimeter / 8)
+
+    // Overlap of segment `i` with the edge running from perimeter position e0 to e1
+    // (trying the segment one lap either way, for the one that wraps past the start).
+    function overlap(i, e0, e1) {
+        const c = cornerPos(i + direction * sweepCorners * move)
+        let best = [0, 0]
+        for (const lap of [-perimeter, 0, perimeter]) {
+            const a = Math.max(e0, c - halfLength + lap), b = Math.min(e1, c + halfLength + lap)
+            if (b - a > best[1] - best[0])
+                best = [a, b]
+        }
+        return best
+    }
+
     Repeater {
-        model: frame.corners ? 4 : 0
-        Item {
+        // 4 segments x 4 edges.
+        model: frame.corners ? 16 : 0
+        Rectangle {
             required property int index
-            readonly property bool atRight: index % 2 === 1
-            readonly property bool atBottom: index >= 2
-            x: atRight ? frame.width - width : 0
-            y: atBottom ? frame.height - height : 0
-            width: Math.min(frame.cornerLength, frame.width / 2)
-            height: Math.min(frame.cornerLength, frame.height / 2)
-            Rectangle {
-                y: parent.atBottom ? parent.height - height : 0
-                width: parent.width
-                height: frame.cornerWidth
-                color: frame.cornerColor
-            }
-            Rectangle {
-                x: parent.atRight ? parent.width - width : 0
-                width: frame.cornerWidth
-                height: parent.height
-                color: frame.cornerColor
-            }
+            readonly property int seg: index % 4
+            readonly property int edge: Math.floor(index / 4)
+            readonly property real e0: frame.cornerAt[edge]
+            readonly property real e1: frame.cornerAt[edge + 1]
+            readonly property var span: frame.overlap(seg, e0, e1)
+            readonly property real len: span[1] - span[0]
+            readonly property real from: span[0] - e0
+            visible: len > 0.01
+            color: frame.cornerColor
+            // top: left to right; right: top to bottom; bottom: right to left; left: bottom to top
+            x: edge === 0 ? from : edge === 1 ? frame.w - frame.cornerWidth : edge === 2 ? frame.w - from - len : 0
+            y: edge === 0 ? 0 : edge === 1 ? from : edge === 2 ? frame.h - frame.cornerWidth : frame.h - from - len
+            width: edge === 0 || edge === 2 ? len : frame.cornerWidth
+            height: edge === 0 || edge === 2 ? frame.cornerWidth : len
         }
     }
 }

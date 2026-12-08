@@ -19,8 +19,18 @@ Pill {
     // The border is a Frame above the views, so nothing a view draws can cover it.
     border.width: 0
     Frame {
+        id: islandFrame
         visible: pill.framed
         border.color: pill.accent
+    }
+    // A new state (an alert, the address bar, media, a prompt) spins the brackets
+    // clockwise; settling back to the clock spins them anticlockwise.
+    Connections {
+        target: IslandController
+        function onIslandModeChanged() {
+            if (pill.framed && pill.visible && pill.opacity > 0)
+                islandFrame.sweep(IslandController.islandMode === "clock" ? -1 : 1)
+        }
     }
     // Trace just the active side of the island. A dimmer glow shows the grace period.
     Canvas {
