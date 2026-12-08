@@ -128,11 +128,18 @@ PanelWindow {
         const f = focusedWin
         if (f && (!open || f.workspace_id === curWs))
             return f.id
-        if (open) {
-            const ws = NiriService.workspaces[curWs]
-            return ws && ws.active_window_id != null ? ws.active_window_id : -1
+        const ws = NiriService.workspaces[curWs]
+        const active = ws && ws.active_window_id != null ? ws.active_window_id : -1
+        if (open)
+            return active
+        // A menu holds the keyboard, so nothing is focused: keep the last focused window,
+        // but only while it is on this output's workspace. After switching to an empty
+        // workspace there is nothing to show (it used to keep the previous one's title).
+        if (OverlayController.launcherOpen || OverlayController.launcherBusy) {
+            const last = NiriService.windows[lastId]
+            return last && last.workspace_id === curWs ? lastId : active
         }
-        return (OverlayController.launcherOpen || OverlayController.launcherBusy) ? lastId : -1
+        return -1
     }
     onShownIdChanged: {
         if (shownId >= 0 && focusedWin && shownId === focusedWin.id)
