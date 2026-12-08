@@ -88,18 +88,12 @@ PanelWindow {
             opacity: sl.p
 
             // Selection highlight, gliding between rows.
-            Rectangle {
+            SelectionBox {
                 visible: SwitcherController.selectedIndex >= 0
                 x: 0
                 width: body.width
                 height: sl.rowH
                 y: (SwitcherController.selectedIndex - sl.scroll) * sl.rowH
-                color: Theme.alpha(Theme.highlight, 0.14)
-                Rectangle {
-                    width: 2
-                    height: parent.height
-                    color: Theme.highlight
-                }
                 Behavior on y {
                     NumberAnimation {
                         duration: 160

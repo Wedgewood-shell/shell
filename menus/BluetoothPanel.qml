@@ -306,14 +306,8 @@ Item {
             currentIndex: panel.listIndex
             boundsBehavior: Flickable.StopAtBounds
             highlightMoveDuration: 100
-            highlight: Rectangle {
-                color: panel.zone === "list" ? Theme.alpha(Theme.highlight, 0.14) : "transparent"
-                Rectangle {
-                    width: 2
-                    height: parent.height
-                    color: Theme.highlight
-                    visible: panel.zone === "list"
-                }
+            highlight: SelectionBox {
+                shown: panel.zone === "list"
             }
             delegate: Item {
                 id: row

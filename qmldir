@@ -63,6 +63,7 @@ singleton FullscreenBar core/FullscreenBar.qml
 BarModeFollower components/BarModeFollower.qml
 CellMeter components/CellMeter.qml
 Frame components/Frame.qml
+SelectionBox components/SelectionBox.qml
 singleton MediaService services/MediaService.qml
 MediaView island/views/MediaView.qml
 MediaChip bar/MediaChip.qml
