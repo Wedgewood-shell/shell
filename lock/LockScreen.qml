@@ -39,6 +39,9 @@ Item {
         morph.duration = 520;
         morph.to = 1;
         morph.start();
+        // The corner brackets travel round as the island grows into the dialog.
+        cardFrame.sweepDuration = 650;
+        cardFrame.sweep(1);
     }
     function collapse(): void {
         refreshPlace();
@@ -47,6 +50,10 @@ Item {
         morph.duration = Theme.morphDuration;
         morph.to = 0;
         morph.start();
+        // ...and back the other way as it collapses, landing with the morph, so they are
+        // on the corners when the bar's island takes over.
+        cardFrame.sweepDuration = Theme.morphDuration;
+        cardFrame.sweep(-1);
     }
     NumberAnimation {
         id: morph
@@ -122,7 +129,9 @@ Item {
         border.width: 0
         opacity: screenRoot.clamp01(screenRoot.p / 0.04)
         clip: true
-        Frame {}
+        Frame {
+            id: cardFrame
+        }
 
         // The dialog's clock grows out of the island's, from its centre.
         Text {
